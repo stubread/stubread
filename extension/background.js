@@ -9,6 +9,26 @@ async function settings() {
   return { api: s.api || DEFAULT_API, install: s.install, watch: s.watch || {} };
 }
 
+// A pool page's URL holds the pool address: its base token comes from GeckoTerminal's pool record, not from the page.
+// No pool there means the URL already named a token.
+// GeckoTerminal's API answers any origin (CORS *), so this needs no extra host permission.
+const poolCache = new Map();
+async function poolToken(address) {
+  if (!ADDR.test(address)) return { error: 'bad_request' };
+  if (poolCache.has(address)) return { token: poolCache.get(address) };
+  const res = await fetch(`https://api.geckoterminal.com/api/v2/networks/robinhood/pools/${address}`, { headers: { accept: 'application/json' } });
+  let token = address;
+  if (res.ok) {
+    const id = (await res.json().catch(() => null))?.data?.relationships?.base_token?.data?.id || '';
+    const m = /^robinhood_(0x[0-9a-fA-F]{40})$/.exec(id);
+    if (!m) return { error: 'bad_response' };
+    token = m[1];
+  } else if (res.status !== 404) return { error: 'offline' };
+  if (poolCache.size > 200) poolCache.clear();
+  poolCache.set(address, token);
+  return { token };
+}
+
 async function ask(address, intent = 'renounce_status') {
   if (!ADDR.test(address) || !INTENTS.includes(intent)) return { error: 'bad_request' };
   const { api, install } = await settings();
@@ -25,6 +45,7 @@ async function ask(address, intent = 'renounce_status') {
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id || !msg || typeof msg.type !== 'string') return false;
+  if (msg.type === 'pool') { poolToken(msg.address).then(sendResponse, () => sendResponse({ error: 'offline' })); return true; }
   if (msg.type === 'ask') { ask(msg.address, msg.intent).then(sendResponse, () => sendResponse({ error: 'offline' })); return true; }
   if (msg.type === 'watch') {
     const intent = msg.intent || 'renounce_status';

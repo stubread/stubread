@@ -9,12 +9,10 @@
     const host = location.hostname;
     const path = location.pathname;
     if (host === 'robinhoodchain.blockscout.com') { const m = path.match(/\/(token|address)\/(0x[0-9a-fA-F]{40})/); return m ? m[2] : null; }
-    // GeckoTerminal / DexScreener show pool pages: take the first explorer token link on the page.
-    for (const a of document.querySelectorAll('a[href*="/token/0x"], a[href*="/address/0x"]')) {
-      const m = a.href.match(/(?:token|address)\/(0x[0-9a-fA-F]{40})/);
-      if (m) return m[1];
-    }
-    return null;
+    // GeckoTerminal / DexScreener: only the address in the URL counts (never links in page content, which anyone
+    // can put there). It is usually a pool; the service worker turns it into the pool's base token.
+    const m = path.match(/^\/robinhood\/(?:pools\/)?(0x[0-9a-fA-F]{40})(?:\/|$)/);
+    return m ? { pool: m[1] } : null;
   }
 
   const el = (tag, css, text) => { const e = document.createElement(tag); if (css) e.className = css; if (text != null) e.textContent = text; return e; };
@@ -46,7 +44,7 @@
     const p = el('div', 'p');
     p.setAttribute('role', 'complementary'); p.setAttribute('aria-label', 'Stubread receipt');
     const top = el('div', 'top');
-    top.append(el('span', null, `STUBREAD · ${r?.symbol || address.slice(0, 6) + '…' + address.slice(-4)}`));
+    top.append(el('span', null, `STUBREAD · ${r?.symbol ? String(r.symbol).slice(0, 20) + ' ' : ''}${address.slice(0, 6)}…${address.slice(-4)}`));
     const x = el('button', 'x', '×'); x.setAttribute('aria-label', 'Close Stubread panel'); x.onclick = () => hostEl.remove();
     top.append(x); p.append(top);
     if (!r || r.error) {
@@ -80,11 +78,14 @@
 
   let last = null;
   async function run() {
-    const address = findToken();
-    if (!address || !ADDR.test(address) || address === last) return;
-    last = address;
+    const found = findToken();
+    const key = typeof found === 'string' ? found : found?.pool;
+    if (!key || !ADDR.test(key) || key === last) return;
+    last = key;
+    const address = typeof found === 'string' ? found : (await chrome.runtime.sendMessage({ type: 'pool', address: key }).catch(() => null))?.token;
+    if (!address || !ADDR.test(address)) return;
     const r = await chrome.runtime.sendMessage({ type: 'ask', address, intent: 'renounce_status' }).catch(() => ({ error: 'offline' }));
-    if (address === last) render(r, address);
+    if (key === last) render(r, address);
   }
   run();
   // Single-page apps change the URL without reloading.
