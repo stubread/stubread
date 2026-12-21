@@ -1,4 +1,6 @@
-# Stubread
+<p align="center"><img src="web/img/logo-glass-192.png" width="120" height="120" alt="Stubread logo: five glass ticket-stub petals around an amber core"></p>
+
+<h1 align="center">Stubread</h1>
 
 **Who can still change this token?** Paste a Robinhood Chain token and get a receipt of every account that can still swap its code, mint more or freeze it, read live at one block so anyone can check it again.
 
