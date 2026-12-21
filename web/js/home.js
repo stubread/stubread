@@ -192,6 +192,19 @@ async function loadChanges() {
   if (chgView === 'changes' && !d.changes.length && d.listed?.length) chgView = 'listed';
   renderChanges();
 }
+// Official contract strip: hidden until web/token.json names an address. The address is shown in full (never
+// shortened), and the link reads it here like any other token, so the receipt says who can still change it.
+fetch('/token.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((t) => {
+  const a = t?.address;
+  if (typeof a !== 'string' || !/^0x[0-9a-fA-F]{40}$/.test(a)) return;
+  const tick = typeof t.ticker === 'string' ? t.ticker.replace(/[^A-Za-z0-9]/g, '').slice(0, 12) : '';
+  if (tick) $('#castrip .k').textContent = `Official contract · $${tick}`;
+  $('#caAddr').textContent = a;
+  $('#caRead').href = '/?q=' + a;
+  $('#caCopy').onclick = () => navigator.clipboard?.writeText(a).then(() => toast('Contract address copied'), () => toast(a));
+  $('#castrip').hidden = false;
+}).catch(() => {});
+
 // Live strip: the chain head ticks while the strip is on screen; counts come from the same server, nothing made up.
 {
   let on = false, timer = 0;

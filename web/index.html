@@ -163,6 +163,15 @@ h2 em { font-style: normal; background: linear-gradient(100deg, #fff 10%, #c9b8f
 .pulse-in span { display: block; margin-top: 6px; font-size: var(--small); color: var(--ash); line-height: 1.4; }
 .pulse-in .live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--verdant); margin-right: 8px; vertical-align: 1px; }
 .pulse-in b.tick { animation: tick .5s var(--ease-out); }
+.castrip { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 16px clamp(14px, 2vw, 28px); }
+.castrip[hidden] { display: none; }
+.castrip .k { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--lilac, #c9b8ff); }
+.castrip code { font: 400 clamp(13px, 1.35vw, 17px)/1.4 var(--mono); color: var(--bone); overflow-wrap: anywhere; min-width: 0; flex: 1 1 26ch; }
+@media (min-width: 900px) { .castrip code { white-space: nowrap; flex: 0 1 auto; } .castrip button { margin-left: auto; } }
+.castrip button { font: 600 14px/1 inherit; color: var(--bone); background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; cursor: pointer; }
+.castrip button:hover { background: rgba(255,255,255,.14); }
+.castrip button:focus-visible, .castrip a:focus-visible { outline: 2px solid var(--violet, #8052ff); outline-offset: 2px; }
+.castrip a { color: var(--bone); font-size: 14px; }
 @keyframes tick { from { opacity: .35; } }
 @media (max-width: 760px) {
   .pulse-in { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
@@ -450,6 +459,12 @@ footer .fine { margin-top: 18px; font-size: 14px; color: #b8b3c9; display: flex;
     <div><b id="pRead">—</b><span>tokens re-read every 30 minutes</span></div>
     <div><b id="pNew">—</b><span>new tokens read this week</span></div>
     <div><b id="pHit">—</b><span>of answers served from a shared, re-checked receipt</span></div>
+  </div>
+  <div class="pane glass castrip" id="castrip" hidden>
+    <span class="k">Official contract</span>
+    <code id="caAddr" translate="no"></code>
+    <button type="button" id="caCopy">Copy address</button>
+    <a id="caRead" href="/">Read its receipt</a>
   </div>
 </section>
 

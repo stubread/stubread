@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-21T00:56:08.390Z",
+  "at": "2026-12-21T12:44:14.954Z",
   "pass": 28,
   "total": 28,
   "intent": {
@@ -11,151 +11,151 @@
     {
       "name": "WETH renounce: transparent proxy, admin controls",
       "ok": true,
-      "ms": 1520,
+      "ms": 1725,
       "detail": ""
     },
     {
       "name": "NVDA stock: beacon + issuer powers",
       "ok": true,
-      "ms": 50486,
+      "ms": 30312,
       "detail": ""
     },
     {
       "name": "NVDA stock: only BEACON_UPGRADER_ROLE holder can upgrade (simulated)",
       "ok": true,
-      "ms": 3068,
+      "ms": 3209,
       "detail": ""
     },
     {
       "name": "TIBBIR: renounceOwnership disabled",
       "ok": true,
-      "ms": 1206,
+      "ms": 1265,
       "detail": ""
     },
     {
       "name": "USDG: defaultAdmin read (AccessControlDefaultAdminRules)",
       "ok": true,
-      "ms": 1688,
+      "ms": 1529,
       "detail": ""
     },
     {
       "name": "SPCX stock: beacon",
       "ok": true,
-      "ms": 2894,
+      "ms": 2982,
       "detail": ""
     },
     {
       "name": "ANT stock: beacon",
       "ok": true,
-      "ms": 3149,
+      "ms": 3403,
       "detail": ""
     },
     {
       "name": "AMC stock: beacon",
       "ok": true,
-      "ms": 23994,
+      "ms": 3011,
       "detail": ""
     },
     {
       "name": "USDG: UUPS-style 1967, owner holds upgrade",
       "ok": true,
-      "ms": 276,
+      "ms": 322,
       "detail": ""
     },
     {
       "name": "AI: minimal clone, active owner",
       "ok": true,
-      "ms": 1395,
+      "ms": 1545,
       "detail": ""
     },
     {
       "name": "CHUMP renounced, no proxy",
       "ok": true,
-      "ms": 828,
+      "ms": 1677,
       "detail": ""
     },
     {
       "name": "CHUMP holders complete + verified",
       "ok": true,
-      "ms": 1338,
+      "ms": 1549,
       "detail": ""
     },
     {
       "name": "PONS: no proxy, owner() reverts",
       "ok": true,
-      "ms": 1579,
+      "ms": 1128,
       "detail": ""
     },
     {
       "name": "CASHCAT: no proxy",
       "ok": true,
-      "ms": 814,
+      "ms": 982,
       "detail": ""
     },
     {
       "name": "MOW: no proxy",
       "ok": true,
-      "ms": 798,
+      "ms": 985,
       "detail": ""
     },
     {
       "name": "PIPEDOG: supply 12,345,678,912",
       "ok": true,
-      "ms": 799,
+      "ms": 931,
       "detail": ""
     },
     {
       "name": "TIBBIR: owner set",
       "ok": true,
-      "ms": 260,
+      "ms": 314,
       "detail": ""
     },
     {
       "name": "\"Claude\": unverified source",
       "ok": true,
-      "ms": 808,
+      "ms": 1615,
       "detail": ""
     },
     {
       "name": "\"Claude\" deployer via factory",
       "ok": true,
-      "ms": 7779,
+      "ms": 8264,
       "detail": ""
     },
     {
       "name": "Fake \"Tesla stock\" is NOT a stock token",
       "ok": true,
-      "ms": 1675,
+      "ms": 1749,
       "detail": ""
     },
     {
       "name": "Multicall3: no controllers",
       "ok": true,
-      "ms": 835,
+      "ms": 1645,
       "detail": ""
     },
     {
       "name": "Permit2: no proxy",
       "ok": true,
-      "ms": 1566,
+      "ms": 1686,
       "detail": ""
     },
     {
       "name": "AI owner is a contract, not a wallet",
       "ok": true,
-      "ms": 1070,
+      "ms": 1518,
       "detail": ""
     },
     {
       "name": "Deployer EOA: plain wallet with history",
       "ok": true,
-      "ms": 813,
+      "ms": 933,
       "detail": ""
     },
     {
       "name": "Never-used address: EOA, nonce 0",
       "ok": true,
-      "ms": 806,
+      "ms": 1653,
       "detail": ""
     },
     {
@@ -167,7 +167,7 @@
     {
       "name": "Two addresses → error",
       "ok": true,
-      "ms": 1,
+      "ms": 0,
       "detail": ""
     },
     {

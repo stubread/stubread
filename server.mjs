@@ -22,6 +22,8 @@ import { LISTED_MIN_LIQ } from './lib/feed.mjs';
 const PORT = Number(process.env.PORT || 5530);
 const ROOT = join(import.meta.dirname, 'web');
 const DAILY_LIMIT = Number(process.env.DAILY_LIMIT || 200); // asks per install per day (soft: the IP limits below are the hard ones)
+const ASK_DEADLINE_MS = Number(process.env.ASK_DEADLINE_MS || 75_000);
+const deadline = (p, ms) => { let t; p.catch(() => {}); return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(Object.assign(new Error('read deadline'), { retryable: true })), ms); })]).finally(() => clearTimeout(t)); };
 const TRUST_PROXY = process.env.TRUST_PROXY === '1'; // set behind nginx/Caddy so limits see the visitor, not 127.0.0.1
 const CHALLENGE_COOLDOWN_MS = 5 * 60_000;
 const EVENTS = new Set(['visit', 'return_visit', 'aha_action', 'result_shown', 'share_click', 'alert_subscribe', 'challenge_click', 'wallet_connect', 'beta_click']);
@@ -200,7 +202,10 @@ const server = createServer(async (req, res) => {
       const intent = url.searchParams.get('intent');
       if (intent && (!INTENTS.includes(intent) || !isAddress(q.trim()))) return json(res, 400, { error: 'bad_request' });
       const nk = netKey(url.searchParams.get('net'));
-      const out = await withSlot(ip, () => (intent ? ask({ intent, address: q.trim() }, { net: nk }) : ask(q, { net: nk })));
+      // A read slower than ASK_DEADLINE_MS answers 503 chain_busy instead of outliving the proxy timeout (90 s).
+      // The read itself keeps going in the background and lands in the cache, so the retry is usually instant.
+      const run = () => { const p = intent ? ask({ intent, address: q.trim() }, { net: nk }) : ask(q, { net: nk }); return deadline(p, ASK_DEADLINE_MS); };
+      const out = await withSlot(ip, run);
       if (out.busy) return json(res, 429, { error: 'rate_limited', retry_after_s: 5 });
       const r = out.value;
       if (!r.error) store().bumpUsage(install);
@@ -376,7 +381,21 @@ setInterval(async () => {
 const SENTINEL_MS = Number(process.env.SENTINEL_INTERVAL_S || 1800) * 1000;
 // Watched tokens are read first; then new pools are read once each ("Just listed"); then watchers are notified.
 const notify = () => push.notifyChanges({ log: (m) => console.log('[push]', m) }).catch((e) => console.error('[push]', e.message));
-const postTg = () => postChannel({ db: store(), origin: PUBLIC_ORIGIN, log: (m) => console.log('[channel]', m) }).catch((e) => console.error('[channel]', e.message));
+// A control change goes to the public channel only after a second read straight from the chain (cache bypassed, not
+// saved) shows the same control state at the same or a later block.
+const confirmChange = async (c) => {
+  const r = await ask({ intent: 'contract_risk', address: c.address }, { net: 'mainnet', quiet: true, force: true });
+  const rep = r?.report || (r?.facts ? r : null);
+  if (!rep?.facts || r.error) throw new Error(r?.error || 'unread');
+  return { facts: rep.facts, block: rep.block };
+};
+let tgRunning = false;
+const postTg = () => {
+  if (tgRunning) return;
+  tgRunning = true;
+  postChannel({ db: store(), origin: PUBLIC_ORIGIN, confirm: confirmChange, log: (m) => console.log('[channel]', m) })
+    .catch((e) => console.error('[channel]', e.message)).finally(() => { tgRunning = false; });
+};
 const runSentinel = () => sentinelPass({ ask, store, candidateTokens, watched: (id) => push.watchedTokens(id), getJson, log: (m) => console.log('[feed]', m) })
   .catch((e) => console.error('[feed]', e.message)).then(notify);
 if (SENTINEL_MS > 0) { setTimeout(runSentinel, 90_000).unref(); setInterval(runSentinel, SENTINEL_MS).unref(); }
@@ -388,8 +407,22 @@ if (channelOn()) { setInterval(postTg, 5 * 60_000).unref(); console.log('[channe
 server.listen(PORT, process.env.HOST || undefined, () => {
   console.log(`stubread → http://localhost:${PORT}`);
   candidateTokens(store()).catch(() => {}); // warm the wallet token list (GeckoTerminal pools)
-  // Warm the stock-token beacon's role map (one full role-log replay, ~20 s) so the first stock question is fast.
-  import('./lib/facts.mjs').then((f) => f.readContract('0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec')).catch(() => {});
+  // Role maps survive restarts in kv ('roles:<chain>:<contract>'), so the warm-up below is a short catch-up,
+  // not a full role-log replay. Then warm the stock-token beacon so the first stock question is fast.
+  Promise.all([import('./lib/facts.mjs'), import('./lib/rpc.mjs')]).then(([f, rpcLib]) => {
+    const db = store().raw;
+    db.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)');
+    f.setRolePersistence({
+      load: (key) => { const v = db.prepare('SELECT v FROM kv WHERE k = ?').get('roles:' + key)?.v; return v ? JSON.parse(v) : null; },
+      save: (key, o) => db.prepare('INSERT OR REPLACE INTO kv (k,v) VALUES (?,?)').run('roles:' + key, JSON.stringify(o)),
+      drop: (key) => db.prepare('DELETE FROM kv WHERE k = ?').run('roles:' + key),
+    });
+    // a rate-limited official RPC refuses the first replay often: keep trying every minute until the map is saved
+    const warm = (n = 1) => rpcLib.inBackground(() => f.readContract('0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec'))
+      .then(() => console.log(`[roles] stock beacon role map ready (try ${n})`))
+      .catch((e) => { console.error(`[roles] warm-up try ${n}: ${e.message}`); if (n < 30) setTimeout(() => warm(n + 1), 60_000).unref(); });
+    warm();
+  }).catch((e) => console.error('[roles] setup:', e.message));
 });
 
 // Clean stop for systemd/pm2: finish in-flight requests, then close the database.

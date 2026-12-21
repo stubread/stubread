@@ -132,3 +132,22 @@ test('load: 200 concurrent asks for the same address on an empty cache → ONE c
   assert.equal(new Set(rs.map((r) => r.id)).size, 1);
   assert.equal(rs.filter((r) => r.joined).length, 199);
 });
+
+test('a lagging node (older block, old state) never supersedes a newer receipt', async () => {
+  const { useDb, ask, store } = await import('../lib/engine.mjs');
+  const { openDb } = await import('../lib/db.mjs');
+  useDb(openDb(':memory:'));
+  process.env.OFFLINE_SOURCES = '1';
+  const now = chain({ ...base(), block: 2000 });
+  now.st.calls[TOKEN][selector('owner()')] = pad(OWNER2); // the owner moved at block 2000
+  setTransport(now.transport);
+  const fresh = await ask({ intent: 'renounce_status', address: TOKEN });
+  // age the receipt past the freshness window so the next ask really reads the chain
+  store().raw.prepare('UPDATE reports SET last_validated_at = last_validated_at - 3600').run();
+  setTransport(chain({ ...base(), block: 1990 }).transport); // a node 10 blocks behind, still showing the old owner
+  const lag = await ask({ intent: 'renounce_status', address: TOKEN });
+  setTransport(null);
+  assert.equal(lag.id, fresh.id, 'the newer receipt is served');
+  assert.equal(lag.block, 2000);
+  assert.equal(store().raw.prepare('SELECT COUNT(*) n FROM reports').get().n, 1, 'nothing older was saved');
+});
