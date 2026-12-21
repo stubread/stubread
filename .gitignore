@@ -1,0 +1,9 @@
+node_modules/
+.env
+data/*.db*
+node_modules/
+tools/ui-gate/prof-*/
+tools/ui-gate/node_modules/
+screenshots/
+
+dist/

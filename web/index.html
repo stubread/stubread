@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stubread — who can still change this token?</title>
+<meta name="description" content="Paste a Robinhood Chain token and get a receipt of every account that can still change it, read live at one block so anyone can re-check.">
+<meta name="theme-color" content="#030208">
+<link rel="canonical" href="https://stubread.cloud/">
+<meta property="og:url" content="https://stubread.cloud/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stubread">
+<meta property="og:title" content="Who can still change this token? — Stubread">
+<meta property="og:description" content="Paste a Robinhood Chain token. See every account that can still change it, read live at one block, with proof anyone can re-check.">
+<meta property="og:image" content="https://stubread.cloud/og.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="/img/logo-glass-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://stubread.cloud/#org","name":"Stubread","url":"https://stubread.cloud/","logo":"https://stubread.cloud/img/logo-glass-512.png"},{"@type":"WebSite","@id":"https://stubread.cloud/#site","name":"Stubread","url":"https://stubread.cloud/","publisher":{"@id":"https://stubread.cloud/#org"},"inLanguage":"en"},{"@type":"WebApplication","name":"Stubread","url":"https://stubread.cloud/","applicationCategory":"FinanceApplication","operatingSystem":"Web, Chrome","description":"Receipts of who can still change a Robinhood Chain token, read at one block.","publisher":{"@id":"https://stubread.cloud/#org"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/img/flower-1400.webp" as="image" type="image/webp" media="(min-width: 901px)">
+<link rel="preload" href="/img/flower-800.webp" as="image" type="image/webp" media="(max-width: 900px)">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+/* ---------- hero: the glass flower, a lens, and a slip of glass ---------- */
+.hero { position: relative; min-height: max(100svh, 760px); overflow: hidden; isolation: isolate; }
+.gl { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0; transition: opacity 1.2s var(--ease-out); touch-action: pan-y; }
+.gl.on { opacity: 1; }
+.nogl .gl { display: none; }
+.flowerimg { display: none; }
+.nogl .flowerimg { display: block; position: absolute; z-index: 0; right: -4%; top: 6%; width: min(62vw, 900px); pointer-events: none; }
+.hero-in { position: relative; z-index: 2; max-width: 1440px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: inherit; pointer-events: none; }
+.hero-in > * { pointer-events: auto; }
+.copy { padding: 132px 0 96px var(--gut); display: flex; flex-direction: column; justify-content: center; }
+.chip { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px 8px 10px; border-radius: 999px; font-size: 13px; color: var(--mist); margin-bottom: 26px; --g-blur: 10px; }
+.chip > * { position: relative; z-index: 1; }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--verdant); box-shadow: 0 0 0 4px rgba(31,174,146,.18); animation: beat 2.4s var(--ease-out) infinite; }
+@keyframes beat { 50% { box-shadow: 0 0 0 7px rgba(31,174,146,0); } }
+h1 { font-weight: 400; font-size: var(--display); line-height: .95; letter-spacing: -0.045em; max-width: 9.2em; font-stretch: 96%; }
+h1 .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .07em; }
+h1 .w > span { display: inline-block; }
+/* headline words rise, staggered: pure CSS (transform only), so nothing blocks the page while it loads */
+@media (prefers-reduced-motion: no-preference) {
+  h1 .w > span { animation: wordrise .64s cubic-bezier(.22,1,.36,1) both; }
+  h1 .w:nth-child(2) > span { animation-delay: 60ms; } h1 .w:nth-child(3) > span { animation-delay: 120ms; }
+  h1 .w:nth-child(4) > span { animation-delay: 180ms; } h1 .w:nth-child(5) > span { animation-delay: 240ms; }
+  h1 .w:nth-child(6) > span { animation-delay: 300ms; }
+}
+@keyframes wordrise { from { transform: translateY(105%); } }
+/* when WebGL draws the headline (so the lens can bend it), the DOM copy stays for readers and selection */
+h1#h { transition: color 1.2s var(--ease-out); }
+h1.gltext { color: transparent; }
+h1.gltext ::selection { color: #fff; }
+.lead { margin-top: 28px; font-size: var(--lead); font-weight: 300; line-height: 1.45; color: var(--mist); max-width: 29em; }
+.lead b { font-weight: 400; color: var(--bone); }
+.copy .ask { margin-top: 36px; }
+.try { margin-top: 14px; display: flex; gap: 8px; font-size: var(--small); color: var(--ash); align-items: center; flex-wrap: wrap; }
+.try > span:first-child { margin-right: 4px; }
+.try .mntry, .try .tntry { display: contents; } .try [hidden] { display: none; }
+/* network switch: a small glass segmented control next to the examples */
+.netrow { margin-top: 14px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.netrow .try { margin-top: 0; }
+.netsw { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.netsw button { border: 0; background: transparent; color: var(--ash); font: 500 13px var(--sans); min-height: 34px; padding: 0 14px; border-radius: 999px; cursor: pointer; transition: color var(--t2) var(--ease-out), background var(--t2) var(--ease-out); }
+.netsw button:hover { color: #fff; }
+.netsw button[aria-pressed="true"] { color: #fff; background: rgba(128,82,255,.38); box-shadow: inset 0 0 0 1px rgba(170,140,255,.55), inset 0 1px 0 rgba(255,255,255,.25); }
+.try button { background: rgba(255,255,255,.05); border: 0; color: var(--mist); font: 400 14px var(--sans); padding: 0 16px; border-radius: 999px; cursor: pointer; min-height: 40px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), inset 0 1px 0 rgba(255,255,255,.12); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: color var(--t2) var(--ease-out), background var(--t2) var(--ease-out), transform var(--t2) var(--ease-spring), box-shadow var(--t2); white-space: nowrap; }
+.try button:hover { color: #fff; background: rgba(255,255,255,.1); transform: translateY(-2px); }
+.try button:active { transform: scale(.95); }
+.try button[aria-pressed="true"] { color: #fff; background: rgba(128,82,255,.32); box-shadow: inset 0 0 0 1px rgba(170,140,255,.6), inset 0 1px 0 rgba(255,255,255,.3); }
+.status { font: 400 15px/1.5 var(--sans); color: var(--ash); margin-top: 10px; min-height: 24px; }
+.status b { font-weight: 400; color: var(--bone); }
+.status.err { color: var(--bone); }
+.status.err::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 8px; background: #ff6b6b; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.since { margin-top: 14px; font-size: var(--small); color: var(--ash); display: none; }
+.since.on { display: block; }
+.since button { color: var(--saffron); background: none; border: 0; font: inherit; cursor: pointer; padding: 10px 0; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+.means { margin-top: 8px; max-width: 34em; font-size: 15px; line-height: 1.5; color: #d6d2e6; }
+.means:empty { display: none; }
+/* wallet */
+.walbtn { margin-top: 10px; align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; color: var(--bone); font: 400 15px var(--sans); cursor: pointer; min-height: 44px; padding: 0; text-decoration: underline; text-decoration-color: rgba(255,255,255,.3); text-underline-offset: 5px; transition: text-decoration-color var(--t2); }
+.walbtn:hover { text-decoration-color: #fff; }
+.walbtn .ico { color: #b9a4ff; width: 20px; height: 20px; }
+.wallet { margin-top: 14px; max-width: 580px; padding: 16px 20px; animation: rise var(--t3) var(--ease-enter) both; }
+.wallet > * { position: relative; z-index: 1; }
+.wtop { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; color: var(--mist); }
+.wtop b { font: 400 13px var(--mono); color: var(--bone); }
+.wlist { list-style: none; padding: 0; margin-top: 6px; max-height: 260px; overflow-y: auto; scrollbar-width: thin; }
+.wlist button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; text-align: left; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.07); color: var(--bone); font: 400 15px var(--sans); padding: 10px 8px; cursor: pointer; min-height: 44px; border-radius: 12px; transition: background var(--t2); }
+.wlist button:hover, .wlist button[aria-current="true"] { background: rgba(255,255,255,.06); }
+.wlist .amt { font: 400 12px var(--mono); color: var(--ash); text-align: right; }
+.wlist .st { grid-column: 1 / -1; font-size: 13px; color: var(--ash); display: flex; align-items: center; gap: 8px; }
+.wlist .st svg { width: 10px; height: 10px; flex: none; }
+.wlist .st.flag { color: #ece9f6; }
+.wlist .st.clear { color: var(--verdant); }
+.wsum { margin-top: 6px; font-size: 15px; color: #ece9f6; }
+.wsum b { color: var(--saffron); font-weight: 600; }
+.wsum:empty { display: none; }
+.wnote { margin-top: 8px; font-size: 13px; color: #a6a1b8; line-height: 1.5; }
+.wdlg { margin: auto; width: min(460px, calc(100vw - 32px)); background: rgba(16,12,32,.55); color: var(--bone); border: 0; border-radius: var(--r); padding: 0; -webkit-backdrop-filter: blur(28px) saturate(1.7); backdrop-filter: blur(28px) saturate(1.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1px rgba(255,255,255,.12), 0 40px 100px -20px rgba(0,0,0,.9); }
+.wdlg::backdrop { background: rgba(3,2,8,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.wdlg[open] { animation: pop 520ms var(--ease-spring) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+.wdlg-in { padding: 24px 26px 22px; }
+.wdlg-top { display: flex; justify-content: space-between; align-items: center; }
+.wdlg h2 { font-size: 22px; letter-spacing: -0.02em; max-width: none; }
+.wdlg .x { background: none; border: 0; color: var(--mist); font-size: 26px; width: 44px; height: 44px; cursor: pointer; margin-right: -12px; border-radius: 50%; }
+.wdlg .x:hover { color: #fff; background: rgba(255,255,255,.08); }
+.wdlg-p { margin-top: 8px; color: var(--mist); font-size: 15px; line-height: 1.5; }
+.wprov { margin-top: 16px; display: grid; gap: 8px; }
+.wprov button { display: flex; align-items: center; gap: 12px; width: 100%; background: rgba(255,255,255,.05); border: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); border-radius: 16px; color: var(--bone); font: 400 16px var(--sans); padding: 10px 14px; min-height: 52px; cursor: pointer; transition: box-shadow var(--t2), transform 160ms var(--ease-out), background var(--t2); }
+.wprov button:hover { box-shadow: inset 0 0 0 1px rgba(170,140,255,.7); background: rgba(128,82,255,.12); }
+.wprov button:active { transform: scale(.98); }
+.wprov img { width: 28px; height: 28px; border-radius: 8px; }
+.wprov .none { color: var(--ash); font-size: 14px; }
+.wpaste-l { display: block; margin-top: 18px; font-size: 14px; color: var(--ash); }
+.wpaste { display: flex; gap: 8px; margin-top: 8px; padding: 5px 5px 5px 16px; border-radius: 999px; background: rgba(0,0,0,.25); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.wpaste:focus-within { box-shadow: inset 0 0 0 1px rgba(170,140,255,.7); }
+.wpaste input { flex: 1; min-width: 0; background: none; border: 0; color: var(--bone); font: 400 14px var(--mono); padding: 10px 0; outline: none; text-overflow: ellipsis; }
+.wdlg-err { min-height: 20px; margin-top: 8px; font-size: 14px; color: #ff9a9a; }
+
+/* stage: the receipt slip floats over the flower's lower petals, bending them */
+.stage { position: relative; }
+.stage .slot { position: absolute; right: calc(var(--gut) + 8px); top: clamp(300px, 44vh, 400px); width: 340px; z-index: 3; }
+.stage .sheet { min-height: 452px; }
+.slot.printing .under, .slot.printing .tearhint { visibility: hidden; }
+.under { display: flex; gap: 22px; justify-content: center; margin-top: 10px; font-size: 15px; flex-wrap: wrap; }
+.tearhint { text-align: center; font: 400 13px var(--sans); color: #8e89a3; margin-top: 10px; }
+.ask input { text-overflow: ellipsis; }
+.lenshint { position: absolute; left: var(--gut); bottom: 26px; z-index: 2; font: 400 12px var(--mono); color: #77728c; display: flex; gap: 10px; align-items: center; pointer-events: none; }
+.lenshint i { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), inset 2px 2px 4px rgba(255,255,255,.25); }
+.scrollcue { position: absolute; left: 50%; bottom: 18px; z-index: 2; width: 26px; height: 42px; margin-left: -13px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+.scrollcue::after { content: ""; position: absolute; left: 50%; top: 9px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #fff; animation: cue 2s var(--ease-in-out, ease-in-out) infinite; }
+@keyframes cue { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 80% { opacity: 0; transform: translateY(14px); } 100% { opacity: 0; } }
+
+main { overflow-x: clip; }
+/* ---------- bands ---------- */
+section.band { position: relative; max-width: 1280px; margin: 0 auto; padding: var(--s8) var(--gut) 0; }
+.eyebrow { font: 400 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #a493ff; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; }
+.eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; }
+h2 { font-weight: 400; font-size: var(--h2); line-height: 1; letter-spacing: -0.035em; max-width: 13em; font-stretch: 96%; }
+h2 em { font-style: normal; background: linear-gradient(100deg, #fff 10%, #c9b8ff 45%, #8f6bff 70%, #fff 95%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 7s linear infinite; }
+@keyframes sheen { to { background-position: -220% 0; } }
+.band > p.sub { margin-top: 20px; color: var(--mist); font-size: var(--lead); font-weight: 300; max-width: 32em; line-height: 1.45; }
+/* the generated glass ribbons, drifting behind some sections so the panes have something to bend */
+.rib { aspect-ratio: 2986 / 1280; height: auto; position: absolute; z-index: -1; pointer-events: none; width: min(1600px, 130vw); left: 50%; translate: -50% 0; opacity: .9; mask: radial-gradient(60% 70% at 55% 50%, #000 40%, transparent 78%); -webkit-mask: radial-gradient(60% 70% at 55% 50%, #000 40%, transparent 78%); }
+.rib.r1 { top: 60px; }
+.rib.r2 { top: 30px; transform: scaleX(-1); }
+.rib.r3 { top: 120px; transform: scale(-1, -1); opacity: .75; }
+.faqband .faqhead, .faqband .faq { position: relative; }
+.closeband { padding-top: var(--s7); }
+.closeflower { position: absolute; z-index: -1; left: 50%; top: -120px; width: min(900px, 120vw); aspect-ratio: 4 / 3; translate: -50% 0; pointer-events: none; mask: radial-gradient(50% 50% at 50% 50%, #000 55%, transparent 100%); -webkit-mask: radial-gradient(50% 50% at 50% 50%, #000 55%, transparent 100%); }
+.pane { margin-top: var(--s5); padding: clamp(20px, 3vw, 40px); }
+/* live strip: real numbers only, fixed line heights so nothing moves when they arrive */
+.pulse { position: relative; z-index: 3; max-width: 1240px; margin: 0 auto; padding: 0 var(--gut); }
+.pulse-in { margin-top: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 22px 0; }
+.pulse-in > div { padding: 4px clamp(14px, 2vw, 28px); border-left: 1px solid var(--line); min-width: 0; }
+.pulse-in > div:first-child { border-left: 0; }
+.pulse-in b { display: block; font: 500 clamp(19px, 2.2vw, 30px)/1.2 var(--mono); color: var(--bone); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; min-height: 1.2em; }
+.pulse-in span { display: block; margin-top: 6px; font-size: var(--small); color: var(--ash); line-height: 1.4; }
+.pulse-in .live { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--verdant); margin-right: 8px; vertical-align: 1px; }
+.pulse-in b.tick { animation: tick .5s var(--ease-out); }
+@keyframes tick { from { opacity: .35; } }
+@media (max-width: 760px) {
+  .pulse-in { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+  .pulse-in > div:nth-child(3) { border-left: 0; }
+}
+/* fork proof: the exact transaction behind each before/after */
+.proof { margin-top: 14px; font-size: 14px; line-height: 1.55; color: var(--ash); }
+.proof code { font: 400 12.5px var(--mono); color: var(--mist); overflow-wrap: anywhere; }
+.proof details { margin-top: 8px; }
+.proof summary { cursor: pointer; color: var(--bone); min-height: 36px; display: inline-flex; align-items: center; }
+.proof pre { margin: 8px 0 0; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px var(--line); font: 400 12px/1.6 var(--mono); color: var(--mist); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* what changed */
+.chgseg { margin-bottom: 18px; }
+.watchmsg { margin: 8px auto 0; max-width: 34em; text-align: center; font-size: var(--small); color: var(--mist); min-height: 1.4em; }
+.chglist .meta .wbtn { font: 400 12px var(--mono); color: var(--bone); min-height: 36px; margin-left: 12px; }
+.chglist .meta .wbtn[aria-pressed="true"] { color: var(--iris); }
+.chglist { list-style: none; margin: 0; padding: 0; }
+.chglist li { display: grid; grid-template-columns: 12px minmax(90px, 140px) 1fr auto; gap: 6px 16px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--line); }
+.chglist li:first-child { border-top: 0; padding-top: 0; }
+.chglist .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--verdant); align-self: center; }
+.chglist .dot.flag { background: var(--saffron); }
+.chglist .sym { font: 500 15px var(--mono); color: var(--bone); overflow-wrap: anywhere; }
+.chglist .what { color: var(--mist); font-size: 15px; line-height: 1.45; }
+.chglist .what b { font-weight: 500; color: var(--bone); }
+.chglist .meta { font: 400 12px var(--mono); color: var(--ash); text-align: right; white-space: nowrap; }
+.chglist .meta a { color: var(--bone); display: inline-flex; align-items: center; min-height: 36px; }
+.chglist li.chgmore { display: block; text-align: center; padding-bottom: 0; }
+.chglist li.chgempty { display: block; color: var(--ash); font-size: 15px; }
+.chgfoot { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; font-size: var(--small); color: var(--ash); }
+.chglinks { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+@media (max-width: 640px) {
+  .chglist li { grid-template-columns: 12px 1fr; }
+  .chglist .what, .chglist .meta { grid-column: 2; text-align: left; }
+}
+.pane > * { position: relative; z-index: 1; }
+
+/* how it reads */
+.reads { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
+.steps { display: flex; flex-direction: column; gap: 6px; }
+.steps button { text-align: left; background: none; border: 0; color: var(--mist); font: 400 19px/1.3 var(--sans); padding: 14px 16px; border-radius: 18px; cursor: pointer; min-height: 44px; display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; position: relative; overflow: hidden; transition: color var(--t2) var(--ease-out), background var(--t2) var(--ease-out); }
+.steps button .ico { width: 22px; height: 22px; color: var(--ash); transition: color var(--t2), fill var(--t2); }
+.steps button:hover { color: var(--bone); background: rgba(255,255,255,.04); }
+.steps button[aria-selected="true"] { color: var(--bone); background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), inset 0 1px 0 rgba(255,255,255,.18); }
+.steps button[aria-selected="true"] .ico { color: #b9a4ff; fill: rgba(128,82,255,.25); }
+.steps button small { display: block; font: 400 12px var(--mono); color: var(--ash); margin-top: 4px; }
+.steps button .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: linear-gradient(90deg, #8052ff, #c9b8ff); transform: scaleX(0); transform-origin: left; }
+.panel { min-height: 330px; }
+.panel .in { animation: rise var(--t3) var(--ease-enter) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); filter: blur(6px); } }
+.panel h3 { font-weight: 400; font-size: var(--verdict); letter-spacing: -0.02em; line-height: 1.2; max-width: 22em; }
+.panel p { margin-top: 12px; color: var(--mist); max-width: 36em; }
+.call { margin-top: 24px; font: 400 12.5px/1.8 var(--mono); color: var(--mist); background: rgba(0,0,0,.28); border-radius: 18px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); padding: 16px 18px; display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 2px 14px; }
+.call dt { color: var(--ash); }
+.call dd { margin: 0; overflow-wrap: anywhere; }
+.call .raw { color: #a29db6; }
+.call .raw b { font-weight: 400; color: var(--bone); border-bottom: 1px solid var(--iris); }
+.call .ans { color: var(--bone); }
+.call .ok { color: var(--verdant); }
+.panel .link { margin-top: 10px; font-size: 15px; }
+
+/* same facts, same shape */
+.pair { margin-top: var(--s5); display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pair figure { margin: 0; position: relative; height: min(48vh, 400px); border-radius: var(--r); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 30px 80px -30px rgba(0,0,0,.9); background: #050310; }
+.pair canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1s var(--ease-out); }
+.pair canvas.on { opacity: 1; }
+.pair figcaption { position: absolute; left: 14px; top: 14px; font: 400 12px/1.7 var(--mono); color: var(--mist); z-index: 1; padding: 10px 14px; border-radius: 16px; --g-blur: 12px; --g-fill: rgba(10,8,22,.35); }
+.pair figcaption > * { position: relative; z-index: 1; }
+.pair figcaption b { display: block; font: 400 17px var(--sans); color: var(--bone); letter-spacing: -0.01em; }
+.below { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: clamp(24px, 5vw, 72px); margin-top: 28px; align-items: start; }
+.segh { color: var(--mist); margin-bottom: 6px; }
+.seg { display: grid; gap: 6px; }
+.seg button { width: 100%; text-align: left; background: none; border: 0; color: var(--mist); font: 400 17px/1.35 var(--sans); padding: 12px 14px; border-radius: 16px; cursor: pointer; min-height: 48px; display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: center; transition: color var(--t2) var(--ease-out), background var(--t2) var(--ease-out); }
+.seg button .ico { color: var(--ash); transition: transform var(--t3) var(--ease-spring), color var(--t2); }
+.seg button:hover { color: var(--bone); background: rgba(255,255,255,.04); }
+.seg button[aria-checked="true"] { color: var(--bone); background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), inset 0 1px 0 rgba(255,255,255,.16); }
+.seg button[aria-checked="true"] .ico { color: #b9a4ff; transform: rotate(90deg); }
+.diff { font: 400 13px/1.9 var(--mono); color: var(--ash); overflow-wrap: anywhere; padding: 18px 20px; }
+.diff > * { position: relative; z-index: 1; }
+.diff div { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 12px; }
+.diff .fp { color: var(--mist); letter-spacing: .02em; }
+.diff .fp i { font-style: normal; color: #fff; background: rgba(128,82,255,.55); border-radius: 3px; }
+.diff .verdict { margin-top: 12px; font: 400 17px/1.45 var(--sans); color: var(--bone); display: block; }
+.diff .verdict.same { color: var(--verdant); }
+
+/* extension */
+.ext { margin-top: var(--s5); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 72px); align-items: center; }
+.browser { position: relative; border-radius: var(--r); overflow: hidden; height: 470px; --g-fill: rgba(12,10,24,.55); }
+.browser > * { position: relative; z-index: 1; }
+.browser .bar { height: 46px; border-bottom: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; padding: 0 16px; gap: 10px; font: 400 12px var(--mono); color: var(--ash); }
+.browser .bar .dots { display: flex; gap: 6px; }
+.browser .bar .dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.14); }
+.browser .bar .url { flex: 1; background: rgba(0,0,0,.3); border-radius: 999px; padding: 6px 14px; color: var(--mist); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.page { padding: 26px 28px; color: #8f8aa3; font-size: 14px; }
+.page .tn { color: #c2bdd4; font-size: 22px; letter-spacing: -0.01em; }
+.page .ad { font: 400 12px var(--mono); margin-top: 4px; overflow-wrap: anywhere; }
+.page .row { display: flex; gap: 28px; margin-top: 22px; font-size: 13px; }
+.page .row b { display: block; font-weight: 400; color: #b0abc4; font-size: 16px; margin-top: 2px; }
+.page .tabs { display: flex; gap: 22px; margin-top: 26px; border-bottom: 1px solid rgba(255,255,255,.07); padding-bottom: 10px; font-size: 13px; }
+.page .tr { display: grid; gap: 0; font: 400 12px var(--mono); }
+.page .tr div { display: grid; grid-template-columns: 120px auto; justify-content: start; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.05); }
+.xpanel { position: absolute; right: 18px; bottom: 18px; width: min(312px, calc(100% - 36px)); background: rgba(20,14,44,.5); -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8); border-radius: 22px; padding: 16px 18px 14px; touch-action: none; cursor: grab; z-index: 2; box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 0 1px rgba(255,255,255,.14), 0 24px 60px -16px rgba(0,0,0,.8); }
+.xpanel.enter { animation: dock 900ms var(--ease-spring) both; }
+@keyframes dock { from { opacity: 0; transform: translateY(40px) scale(.9); } }
+.xpanel:active { cursor: grabbing; }
+.xpanel .top { display: flex; gap: 8px; align-items: center; font: 400 11px var(--mono); color: var(--ash); }
+.xpanel .v { margin-top: 10px; font-size: 19px; line-height: 1.25; letter-spacing: -0.01em; color: var(--bone); }
+.xpanel ul { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 8px; font-size: 14px; color: #ece9f6; }
+.xpanel li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; }
+.xpanel li svg { width: 12px; height: 12px; margin-top: 4px; }
+.xpanel .blk { margin-top: 10px; font: 400 11px var(--mono); color: var(--ash); overflow-wrap: anywhere; }
+.xpanel .link { font-size: 14px; min-height: 40px; }
+.extcopy { color: var(--mist); font-size: var(--lead); font-weight: 300; line-height: 1.45; }
+.perm { margin-top: 22px; font-size: 16px; color: var(--mist); display: grid; gap: 14px; padding: 0; }
+.perm li { list-style: none; display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: center; }
+.perm .ico { color: #c9b8ff; width: 40px; height: 40px; padding: 9px; border-radius: 14px; stroke-width: 1.6; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), inset 0 1px 0 rgba(255,255,255,.2); }
+.soon { margin-top: 24px; display: inline-flex; align-items: center; gap: 10px; font: 500 13px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: #d9ccff; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(201,184,255,.28); background: rgba(128,82,255,.12); }
+.soon .dot { width: 7px; height: 7px; border-radius: 50%; background: #9d7bff; }
+.ext .cta { margin-top: 20px; display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.ext .cta small { color: #a6a1b8; font-size: 13px; flex-basis: 100%; }
+
+/* faq */
+.faqband { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
+.faqhead { position: sticky; top: 120px; }
+.faqhead p { margin-top: 16px; color: var(--mist); font-size: var(--lead); font-weight: 300; line-height: 1.45; max-width: 18em; }
+.faq { padding: 6px 28px; }
+.faq details { border-bottom: 1px solid rgba(255,255,255,.08); position: relative; z-index: 1; }
+.faq details:last-child { border-bottom: 0; }
+.faq details::details-content { block-size: 0; overflow: hidden; transition: block-size var(--t3) var(--ease-out), content-visibility var(--t3) allow-discrete; }
+.faq details[open]::details-content { block-size: auto; }
+.faq summary { list-style: none; cursor: pointer; padding: 22px 40px 22px 0; font-size: 20px; letter-spacing: -0.01em; position: relative; min-height: 44px; transition: color var(--t2); }
+.faq summary:hover { color: #fff; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary .ico { position: absolute; right: 2px; top: 50%; width: 20px; height: 20px; margin-top: -10px; stroke-width: 1.7; color: var(--mist); transform: rotate(180deg); transition: transform var(--t3) var(--ease-spring), color var(--t2); }
+.faq details[open] summary .ico { transform: none; color: #b9a4ff; }
+.faq details p { color: var(--mist); padding: 0 0 24px; max-width: 44em; }
+.faq code { font: 400 13px var(--mono); color: var(--bone); }
+
+/* closing call */
+.close { margin-top: 0; text-align: center; padding: clamp(48px, 7vw, 96px) var(--gut); }
+/* Big panes carry no live backdrop-filter: re-blurring a full-width area every scroll frame, over
+   moving ribbons, was the biggest cost on the page (measured: 36 → 51 fps). They are tinted glass
+   slabs instead: a deep translucent fill, the same rim, pointer light and tilt. Small glass (nav, ask,
+   receipt, captions) keeps the real backdrop. */
+.pane, .browser, .faq, .close, .diff { -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: linear-gradient(160deg, rgba(34,26,66,.58), rgba(12,10,26,.7) 55%, rgba(22,17,44,.62)); }
+.close { background: linear-gradient(160deg, rgba(34,26,66,.42), rgba(12,10,26,.55) 55%, rgba(22,17,44,.48)); }
+.close > * { position: relative; z-index: 1; }
+.close h2 { margin: 0 auto; max-width: 12em; }
+.close p { margin: 18px auto 0; color: var(--mist); font-size: var(--lead); font-weight: 300; max-width: 26em; }
+.close .btn { margin-top: 30px; }
+
+/* footer */
+footer { max-width: 1280px; margin: var(--s7) auto 0; padding: var(--s5) var(--gut) 72px; border-top: 1px solid rgba(255,255,255,.08); }
+footer .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+footer .row .mark { margin-right: auto; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 26px; font-size: 15px; }
+footer nav a { color: var(--mist); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; transition: color var(--t2); }
+footer nav a:hover { color: var(--bone); }
+footer .fine { margin-top: 18px; font-size: 14px; color: #b8b3c9; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+/* intro */
+/* Pure CSS, so it starts with the first paint and never waits for a script (on a slow phone the script can take seconds).
+   fill: backwards = hidden only during the delay; after it, the element's own styles rule again. */
+@media (prefers-reduced-motion: no-preference) {
+  .copy .chip, .copy .lead, .copy .ask, .copy .netrow, .copy .walbtn { animation: introup var(--t4) var(--ease-enter) backwards; }
+  .copy .lead { animation-delay: 120ms; } .copy .ask { animation-delay: 200ms; } .copy .netrow { animation-delay: 280ms; } .copy .walbtn { animation-delay: 340ms; }
+  .stage .slot { animation: introslot 1.1s var(--ease-spring) 300ms backwards; }
+}
+@keyframes introup { from { opacity: 0; transform: translateY(14px); } }
+@keyframes introslot { from { opacity: 0; transform: translateY(40px) rotate(2deg); } }
+
+/* scroll: headings come into focus as if through glass; ribbons drift */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rv { animation: focusin linear both; animation-timeline: view(); animation-range: entry 0% entry 85%; }
+    @keyframes focusin { from { opacity: 0; transform: translateY(56px) scale(.965); } }  /* no blur: animating filter on full-width panes cost ~8 fps while scrolling */
+    .rib { animation: drift linear both; animation-timeline: view(); }
+    @keyframes drift { from { translate: -50% 12%; } to { translate: -50% -12%; } }
+  }
+}
+
+@media (max-width: 900px) {
+  .hero { min-height: 0; }
+  .hero-in { grid-template-columns: minmax(0, 1fr); }
+  .copy { padding: 100px 20px 0; }
+  .chip { margin-bottom: 18px; }
+  h1 { font-size: clamp(42px, 12vw, 56px); }
+  .lead { margin-top: 16px; font-size: 18px; }
+  .copy .ask { margin-top: 22px; flex-wrap: wrap; border-radius: 26px; padding: 6px; }
+  .copy .ask input { flex-basis: 100%; padding: 12px 14px; }
+  .copy .ask .btn { width: 100%; }
+  .try { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -20px; padding-right: 36px; mask-image: linear-gradient(90deg, #000 84%, transparent); }
+  .stage { padding: 300px 0 0; }
+  .stage .slot { position: relative; right: auto; top: auto; width: min(380px, calc(100% - 40px)); margin: 0 auto; }
+  .lenshint, .scrollcue { display: none; }
+  .reads, .ext, .below { grid-template-columns: minmax(0, 1fr); }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; }
+  .steps button { padding: 12px; white-space: nowrap; font-size: 16px; grid-template-columns: 18px auto; gap: 8px; }
+  .steps button small { display: none; }
+  .panel { min-height: 0; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .pair figure { height: 260px; }
+  .faqband { grid-template-columns: minmax(0, 1fr); }
+  .faqhead { position: static; }
+  .faq { padding: 4px 18px; }
+  .pair figcaption { left: 10px; top: 10px; font-size: 10.5px; }
+  .pair figcaption b { font-size: 14px; }
+  .browser { height: 450px; }
+  .page .row { gap: 16px; }
+  section.band { padding-top: var(--s7); }
+}
+@media (prefers-reduced-motion: reduce) { .xpanel.enter, .panel .in { animation: none; } h2 em { animation: none; } .chip .dot { animation: none; } .scrollcue::after { animation: none; } }
+</style>
+</head>
+<body class="intro">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Own icon family: every glyph is built from the bloom's triangle. 1.5px line, round joins. -->
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="M12 3 21.5 19.5h-19Z"/><path d="M9.6 11.8 7.8 14.2l1.8 2.4M14.4 11.8l1.8 2.4-1.8 2.4"/></symbol>
+  <symbol id="i-slots" viewBox="0 0 24 24"><path d="M12 2.5 17 11H7Z"/><path d="M6.5 13.5 11 21H2Z"/><path d="M17.5 13.5 22 21h-9Z"/></symbol>
+  <symbol id="i-ctrl" viewBox="0 0 24 24"><path d="M8 8 14.5 19.5h-13Z"/><path d="M11.5 12.5C15 12 18 9.5 19 5.5"/><circle cx="19" cy="4" r="2.2" fill="currentColor"/></symbol>
+  <symbol id="i-fp" viewBox="0 0 24 24"><path d="M12 2.5 22 20H2Z"/><path d="M12 8 17.2 17H6.8Z"/><path d="M12 12.6 14 16h-4Z"/></symbol>
+  <symbol id="i-page" viewBox="0 0 24 24"><path d="M10 2.5 19 18H1Z"/><path d="M18.5 12.5 22.5 19.5h-8Z" fill="currentColor"/></symbol>
+  <symbol id="i-nowallet" viewBox="0 0 24 24"><path d="M10.2 6.9 7 13h10l-5-9.5"/><path d="M12 13v3.5M12 19v1.5M9 20.5h6"/></symbol>
+  <symbol id="i-watch" viewBox="0 0 24 24"><path d="M12 2 23 21H1Z" stroke-dasharray="2.2 2.6"/><path d="M12 8.5 17.5 18h-11Z"/><path d="M12 12.8 14 16.2h-4Z" fill="currentColor"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M12 6.5 18.5 17.5h-13Z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7.5h15.5a2.5 2.5 0 0 1 2.5 2.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18Z"/><path d="M3 7.5 14 3.5l1.4 4"/><path d="M16 12 19.5 15H16Z" fill="currentColor"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 32 32"><defs><linearGradient id="mkf" x1="0" y1="-14" x2="0" y2="-3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#b9a4ff" stop-opacity=".34"/><stop offset="1" stop-color="#6a3cf0" stop-opacity=".55"/></linearGradient><linearGradient id="mks" x1="-6" y1="-14" x2="6" y2="-3" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f3eeff"/><stop offset=".6" stop-color="#b59bff"/><stop offset="1" stop-color="#7d55ff"/></linearGradient><radialGradient id="mkc"><stop offset="0" stop-color="#fff3d1"/><stop offset=".45" stop-color="#ffc94d"/><stop offset="1" stop-color="#ff9e1a"/></radialGradient><radialGradient id="mkg"><stop offset="0" stop-color="#ffb829" stop-opacity=".55"/><stop offset="1" stop-color="#ffb829" stop-opacity="0"/></radialGradient></defs><g transform="translate(16 16.4) scale(.95)"><g transform="rotate(0)"><path d="M-1.3-3.3L-4.5-8.8L-4.5-12.3A1.2 1.2 0 0 0-3.3-13.5L3.3-13.5A1.2 1.2 0 0 0 4.5-12.3L4.5-8.8L1.3-3.3Z" fill="url(#mkf)" stroke="url(#mks)" stroke-width="0.9" stroke-linejoin="round"/><path d="M-1.5-5.6L-3.4-8.9L-3.4-11.6L3.4-11.6L3.4-8.9L1.5-5.6Z" fill="none" stroke="#c9b8ff" stroke-opacity=".55" stroke-width=".45" stroke-linejoin="round"/></g><g transform="rotate(72)"><path d="M-1.3-3.3L-4.5-8.8L-4.5-12.3A1.2 1.2 0 0 0-3.3-13.5L3.3-13.5A1.2 1.2 0 0 0 4.5-12.3L4.5-8.8L1.3-3.3Z" fill="url(#mkf)" stroke="url(#mks)" stroke-width="0.9" stroke-linejoin="round"/><path d="M-1.5-5.6L-3.4-8.9L-3.4-11.6L3.4-11.6L3.4-8.9L1.5-5.6Z" fill="none" stroke="#c9b8ff" stroke-opacity=".55" stroke-width=".45" stroke-linejoin="round"/></g><g transform="rotate(144)"><path d="M-1.3-3.3L-4.5-8.8L-4.5-12.3A1.2 1.2 0 0 0-3.3-13.5L3.3-13.5A1.2 1.2 0 0 0 4.5-12.3L4.5-8.8L1.3-3.3Z" fill="url(#mkf)" stroke="url(#mks)" stroke-width="0.9" stroke-linejoin="round"/><path d="M-1.5-5.6L-3.4-8.9L-3.4-11.6L3.4-11.6L3.4-8.9L1.5-5.6Z" fill="none" stroke="#c9b8ff" stroke-opacity=".55" stroke-width=".45" stroke-linejoin="round"/></g><g transform="rotate(216)"><path d="M-1.3-3.3L-4.5-8.8L-4.5-12.3A1.2 1.2 0 0 0-3.3-13.5L3.3-13.5A1.2 1.2 0 0 0 4.5-12.3L4.5-8.8L1.3-3.3Z" fill="url(#mkf)" stroke="url(#mks)" stroke-width="0.9" stroke-linejoin="round"/><path d="M-1.5-5.6L-3.4-8.9L-3.4-11.6L3.4-11.6L3.4-8.9L1.5-5.6Z" fill="none" stroke="#c9b8ff" stroke-opacity=".55" stroke-width=".45" stroke-linejoin="round"/></g><g transform="rotate(288)"><path d="M-1.3-3.3L-4.5-8.8L-4.5-12.3A1.2 1.2 0 0 0-3.3-13.5L3.3-13.5A1.2 1.2 0 0 0 4.5-12.3L4.5-8.8L1.3-3.3Z" fill="url(#mkf)" stroke="url(#mks)" stroke-width="0.9" stroke-linejoin="round"/><path d="M-1.5-5.6L-3.4-8.9L-3.4-11.6L3.4-11.6L3.4-8.9L1.5-5.6Z" fill="none" stroke="#c9b8ff" stroke-opacity=".55" stroke-width=".45" stroke-linejoin="round"/></g><circle r="5.2" fill="url(#mkg)"/><circle r="2.7" fill="url(#mkc)"/></g></symbol>
+  <symbol id="i-held" viewBox="0 0 12 12"><path d="M6 1.2 11 10.2H1Z" fill="#ffb829" stroke="none"/></symbol>
+</svg>
+<a class="skip" href="#q">Skip to the token box</a>
+<header class="nav glass">
+  <span class="prog" aria-hidden="true"></span>
+  <a class="mark" href="/" aria-label="Stubread home">
+    <svg width="26" height="26" viewBox="3 3 26 26" aria-hidden="true"><use href="#i-mark"/></svg>
+    Stubread
+  </a>
+  <nav aria-label="Main"><a href="#changes">What changed</a><a href="#how">How it reads</a><a href="/pro">Pro</a><a class="cta" href="#changes"><span class="dk">Get alerts</span><span class="mb" aria-hidden="true">Alerts</span></a></nav>
+</header>
+
+<main id="main">
+<div class="hero" id="hero">
+  <canvas class="gl" id="gl" aria-hidden="true"></canvas>
+  <img class="flowerimg" src="/img/flower-1400.webp" alt="" width="1400" height="1050" aria-hidden="true">
+  <div class="hero-in">
+    <section class="copy" aria-labelledby="h">
+      <p class="chip glass"><span class="dot" aria-hidden="true"></span><span>Live reads on Robinhood Chain · one block, every answer</span></p>
+      <h1 id="h"><span class="w"><span>Who</span></span> <span class="w"><span>can</span></span> <span class="w"><span>still</span></span> <span class="w"><span>change</span></span> <span class="w"><span>this</span></span> <span class="w"><span>token?</span></span></h1>
+      <p class="lead">Paste a Robinhood Chain token. You get a receipt of every account that can still change it<span class="long"> — <b>swap its code, mint more, freeze it</b> — read live at one block, so anyone can check it again</span>.</p>
+      <form class="ask glass" id="ask" data-glass="-90" autocomplete="off" novalidate>
+        <label class="sr" for="q">Token address, or a question with one address in it</label>
+        <input id="q" name="q" placeholder="Paste a token address (0x…)" spellcheck="false" autocapitalize="off" aria-describedby="status">
+        <button class="btn" id="go" type="submit">Read it</button>
+      </form>
+      <div class="netrow">
+        <div class="netsw" id="netsw" role="group" aria-label="Network"><button type="button" data-net="mainnet" aria-pressed="true">Mainnet</button><button type="button" data-net="testnet" aria-pressed="false">Testnet</button></div>
+        <div class="try" id="try"><span>Try:</span></div>
+      </div>
+      <button class="walbtn" type="button" id="walbtn"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg><span id="walbtn-t">Check the tokens in my wallet</span></button>
+      <section class="wallet glass" id="wallet" aria-label="Tokens in your wallet" hidden>
+        <div class="wtop"><p id="wtitle"></p><button class="link" type="button" id="wforget">Forget</button></div>
+        <p class="wsum" id="wsum"></p>
+        <ul class="wlist" id="wlist"></ul>
+        <p class="wnote" id="wnote"></p>
+      </section>
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="means" id="means"></p>
+      <p class="since" id="since"></p>
+    </section>
+    <section class="stage" aria-label="Receipt">
+      <div class="slot" id="slot">
+        <div class="paper" id="paper"><div class="sheet" id="sheet" data-glass="-70" aria-label="Receipt" tabindex="-1"></div></div>
+        <p class="tearhint" aria-hidden="true">pull down to tear off its link</p>
+        <div class="under"><button class="link" type="button" id="copy">Copy link</button><button class="link" type="button" id="watch" aria-pressed="false" hidden>Watch for changes</button><a class="link" id="open" href="#">Full receipt <i>→</i></a></div>
+        <p class="watchmsg" id="watchmsg" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+  <p class="lenshint" aria-hidden="true"><i></i>The flower is this token’s fingerprint. Same facts, same shape.</p>
+  <span class="scrollcue" aria-hidden="true"></span>
+</div>
+
+<section class="pulse" aria-label="Live on Robinhood Chain">
+  <div class="pane glass pulse-in">
+    <div><b id="pBlock">—</b><span><i class="live" aria-hidden="true"></i>Robinhood Chain block, live</span></div>
+    <div><b id="pRead">—</b><span>tokens re-read every 30 minutes</span></div>
+    <div><b id="pNew">—</b><span>new tokens read this week</span></div>
+    <div><b id="pHit">—</b><span>of answers served from a shared, re-checked receipt</span></div>
+  </div>
+</section>
+
+<section class="band" id="changes" aria-labelledby="chg-h">
+  <p class="eyebrow rv">What changed</p>
+  <h2 id="chg-h" class="rv">Who took control <em>this month.</em></h2>
+  <p class="sub rv">Tokens on Robinhood Chain whose code, owner or powers changed, and every token that got its first pool this week. We re-read the most-checked and watched tokens every 30 minutes; each row links to the receipt read at that block.</p>
+  <div class="pane glass rv chg">
+    <div class="netsw chgseg" id="chgseg" role="group" aria-label="Show"><button type="button" data-v="changes" aria-pressed="true">Control changed</button><button type="button" data-v="listed" aria-pressed="false">Just listed</button></div>
+    <ol class="chglist" id="chglist" aria-live="off"><li class="chgempty">Loading the latest changes…</li></ol>
+    <div class="chgfoot"><span id="chgmeta"></span><span class="chglinks"><a class="link" href="https://t.me/stubread" rel="noopener">Telegram channel</a><a class="link" id="chgrss" href="/changes.xml">RSS feed</a><a class="link" href="/pro">Whole wallet alerts with Pro →</a></span></div>
+  </div>
+</section>
+
+<section class="band" id="how" aria-labelledby="how-h">
+  <img class="rib r1" src="/img/ribbons-1920.webp" srcset="/img/ribbons-960.webp 960w, /img/ribbons-1920.webp 1920w" sizes="130vw" width="1920" height="823" alt="" loading="lazy" decoding="async" aria-hidden="true">
+  <p class="eyebrow rv">How it reads</p>
+  <h2 id="how-h" class="rv">It reads <em>the chain</em>, not a list.</h2>
+  <p class="sub rv">Four reads, all pinned to one block. Each is a call you can repeat yourself against any Robinhood Chain RPC.</p>
+  <div class="pane glass rv">
+    <div class="reads">
+      <div class="steps" role="tablist" aria-label="How a receipt is read" id="steps"></div>
+      <div class="panel" role="tabpanel" id="panel"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="shape" aria-labelledby="shape-h">
+  <p class="eyebrow rv">The fingerprint</p>
+  <h2 id="shape-h" class="rv">Same facts, <em>same shape.</em> Change one, it moves.</h2>
+  <p class="sub rv">The flower is bent by the receipt’s fingerprint. On a fork of mainnet we sent real transactions as WETH’s real proxy-admin owner. Pick one and compare.</p>
+  <div class="pair rv">
+    <figure><canvas id="ca" aria-hidden="true"></canvas><figcaption class="glass"><b>Before</b><span id="capA"></span></figcaption></figure>
+    <figure><canvas id="cb" aria-hidden="true"></canvas><figcaption class="glass"><b id="capBt">After</b><span id="capB"></span></figcaption></figure>
+  </div>
+  <div class="below">
+    <div class="seg" role="radiogroup" aria-labelledby="seg-h" id="seg"><p id="seg-h" class="segh">What happened on the fork:</p></div>
+    <div class="diff glass" id="diff"></div>
+    <div class="proof" id="proof"></div>
+  </div>
+</section>
+
+<section class="band" id="extension" aria-labelledby="ext-h">
+  <img class="rib r2" src="/img/ribbons-1920.webp" srcset="/img/ribbons-960.webp 960w, /img/ribbons-1920.webp 1920w" sizes="130vw" width="1920" height="823" alt="" loading="lazy" decoding="async" aria-hidden="true">
+  <p class="eyebrow rv">Extension</p>
+  <h2 id="ext-h" class="rv">The receipt shows up <em>where you already look.</em></h2>
+  <div class="ext">
+    <div class="browser glass rv" aria-label="Preview: the extension panel on a token page" role="img">
+      <div class="bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="url">explorer · token 0x0Bd7D308…1EAcAD73</span></div>
+      <div class="page" aria-hidden="true">
+        <div class="tn">Wrapped Ether</div>
+        <div class="ad">0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73</div>
+        <div class="row"><span>Type<b>Proxy</b></span><span>Decimals<b>18</b></span><span>Chain<b>4663</b></span></div>
+        <div class="tabs"><span>Contract</span><span>Transfers</span><span>Holders</span></div>
+        <div class="tr" id="mockrows"></div>
+      </div>
+    </div>
+    <div class="rv">
+      <p class="extcopy">Open a token on the explorer, GeckoTerminal or DexScreener and a small receipt docks in the corner: who can still change it, at which block, and a link to the full proof. Drag it out of the way.</p>
+      <ul class="perm">
+        <li><svg class="ico" aria-hidden="true"><use href="#i-page"/></svg><span>Runs only on those token pages. No “read all sites” permission.</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-nowallet"/></svg><span>Never touches your wallet, never signs anything.</span></li>
+        <li><svg class="ico" aria-hidden="true"><use href="#i-watch"/></svg><span>Watch a token and get one notice when its fingerprint changes.</span></li>
+      </ul>
+      <p class="soon"><span class="dot" aria-hidden="true"></span>Coming to the Chrome Web Store</p>
+      <div class="cta"><a class="btn" href="https://t.me/stubread" rel="noopener" id="getbeta">Hear when it ships</a><a class="link" href="#changes" id="howinst">Watch a token now, no install <i>→</i></a></div>
+    </div>
+  </div>
+</section>
+
+<section class="band faqband" id="faq" aria-labelledby="faq-h">
+  <img class="rib r3" src="/img/ribbons-1920.webp" srcset="/img/ribbons-960.webp 960w, /img/ribbons-1920.webp 1920w" sizes="130vw" width="1920" height="823" alt="" loading="lazy" decoding="async" aria-hidden="true">
+  <div class="faqhead"><p class="eyebrow">FAQ</p><h2 id="faq-h">Plain answers.</h2><p>What it reads, what it can’t tell you, and who sees your questions.</p></div>
+  <div class="faq glass rv">
+    <details open><summary>Why no green tick or red cross?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Because no read of a contract can promise an outcome. Stubread tells you who can still act on a token and how — mint, pause, upgrade, burn from holders — and the block it read that at. What you do with it is your call.</p></details>
+    <details><summary>What does it check, exactly?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Contract code, the EIP-1967 implementation, admin and beacon slots, who owns the proxy admin or holds upgrade roles on a beacon (confirmed by simulating <code>upgradeTo</code>), <code>owner()</code>, pending owner transfers, whether renouncing is disabled, privileged functions in the code, top holders (balances re-read on-chain) and the creator. It does not audit logic, simulate trades or read off-chain promises.</p></details>
+    <details><summary>Why is a repeat answer instant?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Receipts are cached by a fingerprint of the facts. When you ask again, the facts are re-read at the newest block; if the fingerprint matches, you get the same receipt with a fresh “re-checked at block” line. If anything moved, a new receipt prints and the old one says it was superseded.</p></details>
+    <details><summary>Who sees what I ask?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>Receipts are public, the asker is not. We keep a random per-browser id for the daily limit and never store your IP next to an address. Connecting a wallet only hands this page its address, for reading balances: nothing is signed, and the address is kept only in your browser until you press Forget.</p></details>
+    <details id="faq-ext"><summary>When can I install the extension?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary><p>It is coming to the Chrome Web Store; the release is announced on our <a class="link" href="https://t.me/stubread" rel="noopener">Telegram channel</a>. Everything it shows already works here: paste a token for its receipt, and press Watch to get a notification on this device when its control changes.</p></details>
+    <details><summary>Is there an API?<svg class="ico" aria-hidden="true"><use href="#i-chev"/></svg></summary><p><code>GET /api/ask?q=0x…</code> returns the receipt as JSON, <code>GET /api/r/{id}</code> returns a stored one with its history, <code>POST /api/r/{id}/challenge</code> re-reads it from scratch.</p></details>
+  </div>
+</section>
+
+<section class="band closeband" aria-labelledby="close-h">
+  <canvas class="closeflower" id="cf" aria-hidden="true"></canvas>
+  <div class="close glass rv">
+    <h2 id="close-h">Paste one. <em>Read it at one block.</em></h2>
+    <p>The next person who asks about the same token gets your receipt instantly, re-checked.</p>
+    <a class="btn" href="#q" id="toask">Read a token</a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="row">
+    <a class="mark" href="/" aria-label="Stubread home"><svg width="22" height="22" viewBox="3 3 26 26" aria-hidden="true"><use href="#i-mark"/></svg>Stubread</a>
+    <nav aria-label="Footer"><a href="#changes">What changed</a><a href="#how">How it reads</a><a href="#faq">FAQ</a><a href="/pro">Pro</a><a href="#extension">Extension</a><a href="/api/stats">API status</a><a href="/privacy">Privacy</a><a href="https://t.me/stubread" rel="noopener">Telegram</a></nav>
+  </div>
+  <p class="fine"><span>Heuristic read of on-chain data. Not financial advice. Not an audit.</span><span id="live">Built on Robinhood Chain</span></p>
+</footer>
+<dialog class="wdlg" id="wdlg" aria-labelledby="wdlg-h">
+  <form method="dialog" class="wdlg-in">
+    <div class="wdlg-top"><h2 id="wdlg-h">Check your wallet’s tokens</h2><button class="x" value="close" aria-label="Close">×</button></div>
+    <p class="wdlg-p">Stubread only reads your address. It never asks you to sign or send anything, and it doesn’t store who you are.</p>
+    <div class="wprov" id="wprov"></div>
+    <label class="wpaste-l" for="wpaste">Or paste any wallet address</label>
+    <div class="wpaste"><input id="wpaste" placeholder="0x…" spellcheck="false" autocapitalize="off" autocomplete="off"><button class="btn" type="button" id="wpaste-go">Check</button></div>
+    <p class="wdlg-err" id="wdlg-err" role="alert"></p>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="/js/home.js"></script>
+</body>
+</html>

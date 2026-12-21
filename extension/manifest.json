@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Stubread — token receipts",
+  "short_name": "Stubread",
+  "version": "0.1.0",
+  "description": "Shows who can still change a Robinhood Chain token — owner, proxy admin, beacon roles — read at one block, on the pages you already use.",
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_icon": { "16": "icons/16.png", "48": "icons/48.png" } },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage", "alarms", "notifications"],
+  "host_permissions": [
+    "https://stubread.cloud/*",
+    "http://localhost:5530/*",
+    "https://robinhoodchain.blockscout.com/*",
+    "https://www.geckoterminal.com/*",
+    "https://dexscreener.com/*"
+  ],
+  "content_scripts": [{
+    "matches": [
+      "https://robinhoodchain.blockscout.com/token/*",
+      "https://robinhoodchain.blockscout.com/address/*",
+      "https://www.geckoterminal.com/robinhood/*",
+      "https://dexscreener.com/robinhood/*"
+    ],
+    "js": ["content.js"],
+    "run_at": "document_idle"
+  }],
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'none'" },
+  "minimum_chrome_version": "116"
+}

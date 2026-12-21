@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt — Stubread</title>
+<!--OG-->
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<style>
+.wrap { max-width: 1240px; margin: 0 auto; padding: 108px var(--gut) var(--s7); display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); align-items: start; position: relative; }
+#bg { position: fixed; inset: 0; width: 100vw; height: 100vh; opacity: 0; z-index: 0; pointer-events: none; transition: opacity 1.2s var(--ease-out); }
+#bg.on { opacity: .9; }
+.col { position: relative; z-index: 1; }
+.means { margin-top: 14px; font-size: 17px; line-height: 1.5; color: #e6e6e6; max-width: 34em; }
+@media (max-width: 900px) { #bg.on { opacity: .45; } }
+.col .slot { max-width: 440px; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 14px; font-size: 15px; }
+h1 { font-weight: 400; font-size: clamp(34px, 4vw, 52px); line-height: 1.04; letter-spacing: -0.03em; font-stretch: 96%; }
+h1 .tone { color: var(--saffron); }
+h1 .tone.clear { color: var(--verdant); }
+.meta { margin-top: 14px; font: 400 12px/1.8 var(--mono); color: var(--ash); overflow-wrap: anywhere; }
+.meta b { font-weight: 400; color: var(--bone); }
+.narr { margin-top: 22px; color: var(--mist); font-size: var(--lead); font-weight: 300; line-height: 1.45; max-width: 34em; }
+.challenge { margin-top: 30px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.challenge small { color: var(--dim); font-size: var(--caption); max-width: 26em; }
+.verdictbox { margin-top: 18px; font: 400 12.5px/1.8 var(--mono); color: var(--mist); border-left: 2px solid var(--iris); padding: 4px 0 4px 16px; display: none; overflow-wrap: anywhere; }
+.verdictbox.on { display: block; }
+.verdictbox b { font-weight: 400; color: var(--bone); }
+.verdictbox .ok { color: var(--verdant); } .verdictbox .chg { color: var(--saffron); }
+h2 { font-weight: 400; font-size: 22px; letter-spacing: -0.01em; margin-top: var(--s6); }
+.hist { list-style: none; padding: 0; margin-top: 14px; font: 400 12.5px/1.6 var(--mono); }
+.hist li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--ash); }
+.hist li a { color: var(--mist); text-decoration: none; overflow-wrap: anywhere; }
+.hist li a:hover { color: var(--bone); }
+.hist li.cur a { color: var(--bone); }
+.hist li .old { color: var(--dim); }
+details.raw { margin-top: 14px; border-top: 1px solid var(--line); }
+details.raw summary { cursor: pointer; padding: 16px 0; list-style: none; color: var(--bone); min-height: 44px; }
+details.raw summary::-webkit-details-marker { display: none; }
+details.raw summary::before { content: "△ "; color: var(--ash); }
+details.raw[open] summary::before { content: "▲ "; color: var(--iris); }
+.calls { display: grid; gap: 10px; padding-bottom: 18px; }
+.calls .c { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; font: 400 12px/1.6 var(--mono); color: var(--mist); border-bottom: 1px solid #161616; padding-bottom: 10px; overflow-wrap: anywhere; }
+.calls .c small { display: block; color: var(--dim); }
+.calls button { font-size: 13px; }
+pre { font: 400 11.5px/1.6 var(--mono); color: var(--mist); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow: auto; padding-bottom: 18px; }
+.links { list-style: none; padding: 0; display: grid; gap: 4px; padding-bottom: 14px; }
+.links a { color: #ececec; text-decoration: underline; text-decoration-color: #555; text-underline-offset: 5px; display: inline-flex; min-height: 44px; align-items: center; }
+.links a:hover { text-decoration-color: var(--iris); }
+.links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.fine { margin-top: var(--s5); font-size: var(--caption); color: var(--dim); }
+.empty { grid-column: 1 / -1; max-width: 640px; }
+.empty p { color: var(--mist); margin-top: 14px; }
+.empty .ask { margin-top: 26px; }
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); padding-top: 92px; }
+  .col.main { order: -1; }
+  .nav nav a:not(:last-child) { display: none; }
+  .hist li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+</style>
+</head>
+<body>
+<header class="nav glass">
+  <a class="mark" href="/" aria-label="Stubread home"><img src="/img/mark.svg" width="26" height="26" alt="">Stubread</a>
+  <nav aria-label="Main"><a href="/#how">How it reads</a><a class="cta" href="/#q">Read another token</a></nav>
+</header>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main class="wrap" id="wrap">
+  <p class="col" id="loading" style="font:400 12px var(--mono);color:var(--ash)">loading receipt…</p>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/receipt-page.js"></script>
+</body>
+</html>

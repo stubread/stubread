@@ -1,0 +1,14 @@
+{
+  "name": "Stubread",
+  "short_name": "Stubread",
+  "description": "Who can still change this token? Paste a Robinhood Chain address, get a receipt read at one block, and watch it for changes.",
+  "start_url": "/?src=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#030208",
+  "theme_color": "#030208",
+  "icons": [
+    { "src": "/img/logo-glass-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/logo-glass-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

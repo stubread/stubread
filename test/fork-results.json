@@ -1,0 +1,219 @@
+{
+  "at": "2026-12-21T00:57:57.453Z",
+  "fork_block": 142974128,
+  "pass": 9,
+  "total": 9,
+  "results": [
+    {
+      "name": "WETH: ProxyAdmin owner upgrades the proxy",
+      "ok": true,
+      "intents": [
+        "contract_risk",
+        "renounce_status"
+      ],
+      "before": {
+        "contract_risk": "co_49560ee775ecb7537345b545",
+        "renounce_status": "re_b9fd368febecc783578401f8"
+      },
+      "after": {
+        "contract_risk": "co_45fcf902bc4bdf8820688ec7",
+        "renounce_status": "re_6928b4ed47830435da5e1585"
+      },
+      "note": "admin 0xa3Acd31AFb851B4eB9DAD00F5204c01D924267dF owner 0x2A153c6A1B66DBc930a8d7017230ab0253005C09 → impl 0x68184C449E1a8f34fA18d289737129FD27B66f8F",
+      "calls": [
+        {
+          "from": "0x2A153c6A1B66DBc930a8d7017230ab0253005C09",
+          "to": "0xa3Acd31AFb851B4eB9DAD00F5204c01D924267dF",
+          "data": "0x99a88ec40000000000000000000000000bd7d308f8e1639fab988df18a8011f41eacad7300000000000000000000000068184c449e1a8f34fa18d289737129fd27b66f8f",
+          "tx": "0xf91cb1e7f8a4b80fe7bf2440944ed89f69eb40060737cbacd9803b406157e789",
+          "block": 142974131
+        }
+      ],
+      "ms": 20788
+    },
+    {
+      "name": "WETH: ProxyAdmin ownership transferred",
+      "ok": true,
+      "intents": [
+        "renounce_status"
+      ],
+      "before": {
+        "renounce_status": "re_6928b4ed47830435da5e1585"
+      },
+      "after": {
+        "renounce_status": "re_4393740db5743dc5fd4c940d"
+      },
+      "note": "ProxyAdmin 0xa3Acd31AFb851B4eB9DAD00F5204c01D924267dF → 0x000000000000000000000000000000000000bEEF",
+      "calls": [
+        {
+          "from": "0x2A153c6A1B66DBc930a8d7017230ab0253005C09",
+          "to": "0xa3Acd31AFb851B4eB9DAD00F5204c01D924267dF",
+          "data": "0xf2fde38b000000000000000000000000000000000000000000000000000000000000beef",
+          "tx": "0x02e2b85a4b06d6226cb30a87141cbbec51ced42559a8ff8359e125da8c0389a8",
+          "block": 142974134
+        }
+      ],
+      "ms": 1295
+    },
+    {
+      "name": "NVDA: beacon upgrader upgrades the beacon",
+      "ok": true,
+      "intents": [
+        "contract_risk",
+        "renounce_status"
+      ],
+      "before": {
+        "contract_risk": "co_032d9bb278a15682a22286f5",
+        "renounce_status": "re_2956146fd4ee48e6f760c183"
+      },
+      "after": {
+        "contract_risk": "co_20067d5d223e81b50deb220c",
+        "renounce_status": "re_82e280f435b4b0d7d43c3095"
+      },
+      "note": "beacon 0xe10b6f6B275de231345c20D14Ab812db62151b00 upgraded by 0xCd8C6182e7C6Ca3B5156D6a90a67719d7e2Be094 (BEACON_UPGRADER_ROLE)",
+      "calls": [
+        {
+          "from": "0xCd8C6182e7C6Ca3B5156D6a90a67719d7e2Be094",
+          "to": "0xe10b6f6B275de231345c20D14Ab812db62151b00",
+          "data": "0x3659cfe600000000000000000000000068184c449e1a8f34fa18d289737129fd27b66f8f",
+          "tx": "0xf96d0333bf6591e60dd9fcfc02ef500d3406c00ff3e5839a587077aa257fcce9",
+          "block": 142974137
+        }
+      ],
+      "ms": 64893
+    },
+    {
+      "name": "NVDA: beacon admin grants upgrader role to a new account",
+      "ok": true,
+      "intents": [
+        "renounce_status"
+      ],
+      "before": {
+        "renounce_status": "re_82e280f435b4b0d7d43c3095"
+      },
+      "after": {
+        "renounce_status": "re_4e6b4a7282f6e4a9ddfb0169"
+      },
+      "note": "admin 0xD6f8378F8e440c65F8382F5f2728c78DfD55B66d granted BEACON_UPGRADER_ROLE to 0x000000000000000000000000000000000000bEEF",
+      "calls": [
+        {
+          "from": "0xD6f8378F8e440c65F8382F5f2728c78DfD55B66d",
+          "to": "0xe10b6f6B275de231345c20D14Ab812db62151b00",
+          "data": "0x2f2ff15d5ab8bd28475e0dc8d5764e9ce50f85ffe2f14ec40c5b74e45f541485ad510c39000000000000000000000000000000000000000000000000000000000000beef",
+          "tx": "0xa3e72f573bf25046d4b7cddc3c86027e12224ebd25c69c2f406a145af79a117e",
+          "block": 142974140
+        }
+      ],
+      "ms": 2605
+    },
+    {
+      "name": "TIBBIR: owner starts 2-step transfer (pending owner appears)",
+      "ok": true,
+      "intents": [
+        "contract_risk",
+        "renounce_status"
+      ],
+      "before": {
+        "contract_risk": "co_fe246029ad3c0377ba5803fa",
+        "renounce_status": "re_b337ded4f833f8825f14e1e1"
+      },
+      "after": {
+        "contract_risk": "co_c91de19bffa198f11a1e0804",
+        "renounce_status": "re_a147a81a2c87f6fcc52e6a99"
+      },
+      "note": "renounce_disabled=true; pending → 0x000000000000000000000000000000000000bEEF",
+      "calls": [
+        {
+          "from": "0x2791F53D6EC377Ad625fd60B6a64061311c7dCf0",
+          "to": "0x4db7374e966097be94c6680d49156d580f097bbf",
+          "data": "0xf2fde38b000000000000000000000000000000000000000000000000000000000000beef",
+          "tx": "0x1ae0897eca60a9894f7dd469cd805a8a645ac155fddf5204f0ef92e5a02dc670",
+          "block": 142974143
+        }
+      ],
+      "ms": 4903
+    },
+    {
+      "name": "TIBBIR: new owner accepts",
+      "ok": true,
+      "intents": [
+        "contract_risk",
+        "renounce_status"
+      ],
+      "before": {
+        "contract_risk": "co_c91de19bffa198f11a1e0804",
+        "renounce_status": "re_a147a81a2c87f6fcc52e6a99"
+      },
+      "after": {
+        "contract_risk": "co_a21145584341497b0786d67f",
+        "renounce_status": "re_fa9d6fb30589235ae487e875"
+      },
+      "note": "owner → 0x000000000000000000000000000000000000bEEF",
+      "calls": [
+        {
+          "from": "0x000000000000000000000000000000000000bEEF",
+          "to": "0x4db7374e966097be94c6680d49156d580f097bbf",
+          "data": "0x79ba5097",
+          "tx": "0x5faf9931dde163f0ae88ef5ec2336c77c995858b5778344ff47c7def1c07a49d",
+          "block": 142974146
+        }
+      ],
+      "ms": 1234
+    },
+    {
+      "name": "USDG: default admin begins admin transfer",
+      "ok": true,
+      "intents": [
+        "contract_risk",
+        "renounce_status"
+      ],
+      "before": {
+        "contract_risk": "co_9796db9752caeec4f6a7e694",
+        "renounce_status": "re_b6a15cc674491b57c1e67a1f"
+      },
+      "after": {
+        "contract_risk": "co_f55d6f1c9af403c5e5a5fba0",
+        "renounce_status": "re_57bd09e0e9e68fdf4ef1d0a2"
+      },
+      "note": "defaultAdmin 0xcFA0388f5ddf905FdC08c45c716C15Dc10A14C6F → pending 0x000000000000000000000000000000000000bEEF",
+      "calls": [
+        {
+          "from": "0xcFA0388f5ddf905FdC08c45c716C15Dc10A14C6F",
+          "to": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+          "data": "0x634e93da000000000000000000000000000000000000000000000000000000000000beef",
+          "tx": "0xa2488bd5cadb7fae8b21f894c32127871330f9455ca190ca5101b3149d1e4644",
+          "block": 142974149
+        }
+      ],
+      "ms": 1888
+    },
+    {
+      "name": "CHUMP: top holder moves half its balance",
+      "ok": true,
+      "intents": [
+        "holder_concentration"
+      ],
+      "before": {
+        "holder_concentration": "ho_1912dff45f5b9f08f40aca84"
+      },
+      "after": {
+        "holder_concentration": "ho_6b20f6961c885fc0a05b691d"
+      },
+      "note": "0x3a9a176a45948bC1586528412fEaedEd4BE47185 sent 75708705858258606843475335 raw to 0x000000000000000000000000000000000000bEEF (was 15.1417%)",
+      "calls": [
+        {
+          "from": "0x3a9a176a45948bC1586528412fEaedEd4BE47185",
+          "to": "0x0e0d2c89a5a019fe1cf762e5e33187631dacc21b",
+          "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000beef0000000000000000000000000000000000000000003e9ff12b1aeb41b237b587",
+          "tx": "0x31294bfd59206c5793dc51ec3195aa4a05f7c4ab059cb8f9492a60a4c9b8a0d0",
+          "block": 142974152
+        }
+      ],
+      "ms": 6948
+    },
+    {
+      "name": "Control: new blocks only → same fingerprint",
+      "ok": true
+    }
+  ]
+}

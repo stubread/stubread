@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stubread Pro: guard every token in your wallet</title>
+<meta name="description" content="Stubread Pro re-reads every token in your wallet every five minutes and messages you the moment someone can change one: new code, new owner, new powers. Built on Robinhood Chain.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://stubread.cloud/pro">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stubread">
+<meta property="og:url" content="https://stubread.cloud/pro">
+<meta property="og:title" content="Stubread Pro: guard every token in your wallet">
+<meta property="og:description" content="Every token in your wallets re-read on-chain every five minutes. The moment its code, owner or powers change, the new receipt lands in Discord, Telegram or Slack.">
+<meta property="og:image" content="https://stubread.cloud/og.png?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Stubread">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Service","serviceType":"Token change monitoring","areaServed":"Worldwide","provider":{"@type":"Organization","name":"Stubread","url":"https://stubread.cloud/"},"name":"Stubread Pro","url":"https://stubread.cloud/pro","description":"Server-side Wallet Guard for Robinhood Chain tokens: re-reads every token in up to 3 wallets every five minutes and alerts on any change of code, owner or powers.","image":"https://stubread.cloud/og.png?v=3"}</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/logo-glass-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<style>
+main { width: min(1180px, calc(100% - 2 * var(--gut))); margin: 0 auto; padding: 150px 0 var(--s7); position: relative; }
+.prohero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: .14em; color: #b9a6ff; text-transform: uppercase; }
+h1 { font-size: clamp(40px, 5.2vw, 76px); line-height: .98; letter-spacing: -0.035em; font-weight: 500; margin: 18px 0 22px; }
+h1 em { font-style: normal; background: linear-gradient(100deg, #fff 20%, #c9b8ff 50%, #fff 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lead { color: var(--mist); font-size: var(--lead); font-weight: 300; max-width: 34em; line-height: 1.5; }
+.feats { list-style: none; padding: 0; margin: var(--s5) 0 0; display: grid; gap: 14px; }
+.feats li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; align-items: start; }
+.feats svg { width: 26px; height: 26px; margin-top: 2px; }
+.feats b { display: block; font-weight: 500; color: #fff; }
+.feats span { color: var(--ash); font-size: var(--small); line-height: 1.5; }
+.plan { padding: clamp(24px, 3vw, 36px); position: sticky; top: 110px; }
+.plan .price { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 4px; }
+.plan .price b { font-size: clamp(40px, 4vw, 56px); font-weight: 500; letter-spacing: -0.03em; }
+.plan .price span { color: var(--ash); }
+.plan .note { color: var(--ash); font-size: var(--small); margin: 0 0 20px; }
+.plan .btn { width: 100%; }
+.steps { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; counter-reset: s; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: var(--small); color: var(--ash); }
+.steps li::before { content: counter(s); width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 500 11px var(--mono); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+.steps li.done { color: var(--mist); } .steps li.done::before { content: "✓"; background: rgba(31,174,146,.35); box-shadow: inset 0 0 0 1px rgba(31,174,146,.7); }
+.trust { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--ash); font-size: 13px; line-height: 1.55; }
+.trust b { color: var(--mist); font-weight: 500; }
+.netpick { display: flex; gap: 8px; margin: 0 0 14px; }
+.netpick button { flex: 1; border: 0; background: rgba(255,255,255,.04); color: var(--ash); font: 500 13px var(--sans); min-height: 40px; border-radius: 12px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.netpick button[aria-pressed="true"] { color: #fff; background: rgba(128,82,255,.32); box-shadow: inset 0 0 0 1px rgba(170,140,255,.6); }
+.netpick button:disabled { opacity: .45; cursor: not-allowed; }
+.status { min-height: 1.5em; margin: 14px 0 0; font-size: var(--small); color: var(--mist); }
+.status.err { color: #ffb4b4; }
+.wallets { display: grid; gap: 8px; margin: 14px 0 0; }
+.wallets button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border: 0; border-radius: 14px; cursor: pointer; background: rgba(255,255,255,.05); color: #fff; font: 500 15px var(--sans); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); }
+.wallets button:hover { background: rgba(255,255,255,.09); }
+.wallets img { width: 24px; height: 24px; border-radius: 6px; }
+/* dashboard */
+.dash { margin-top: var(--s6); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.card { padding: clamp(20px, 2.6vw, 30px); }
+.card h2 { font-size: 22px; font-weight: 500; letter-spacing: -0.01em; margin: 0 0 6px; }
+.card p.sub { overflow-wrap: anywhere; color: var(--ash); font-size: var(--small); margin: 0 0 16px; }
+.card.wide { grid-column: 1 / -1; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row input, .row select { flex: 1 1 220px; min-height: 46px; border-radius: 14px; border: 0; padding: 0 14px; background: rgba(0,0,0,.35); color: #fff; font: 400 14px var(--mono); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.row select { flex: 0 0 auto; font-family: var(--sans); }
+.row input:focus-visible, .row select:focus-visible { outline: 2px solid #a48bff; outline-offset: 2px; }
+.list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; }
+.list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font: 400 13px var(--mono); color: var(--mist); padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.035); overflow-wrap: anywhere; }
+.list li .x { background: none; border: 0; color: var(--ash); cursor: pointer; min-height: 32px; min-width: 32px; font-size: 18px; }
+.alert { display: grid !important; grid-template-columns: 1fr auto; }
+.alert .sym { color: #fff; font-family: var(--sans); font-weight: 500; }
+.alert .v.flag { color: var(--ink-flag, #ffb829); }
+.key { font: 500 13px var(--mono); padding: 12px; border-radius: 12px; background: rgba(0,0,0,.45); color: #fff; overflow-wrap: anywhere; margin-top: 12px; }
+.pill { display: inline-flex; align-items: center; gap: 8px; font: 500 12px var(--mono); padding: 6px 12px; border-radius: 999px; background: rgba(31,174,146,.16); color: #9ff0da; box-shadow: inset 0 0 0 1px rgba(31,174,146,.5); }
+.pill.off { background: rgba(255,255,255,.05); color: var(--ash); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+.free { margin-top: var(--s6); padding: clamp(20px, 2.6vw, 30px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.free h2 { margin: 0 0 6px; font-size: 16px; font-weight: 500; letter-spacing: 0; } .free p { margin: 0; color: var(--ash); font-size: var(--small); }
+footer.mini { width: min(1180px, calc(100% - 2 * var(--gut))); margin: 0 auto; padding: 30px 0 50px; border-top: 1px solid var(--line); color: var(--ash); font-size: 13px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  main { padding-top: 110px; }
+  .prohero, .dash, .free { grid-template-columns: minmax(0, 1fr); }
+  .plan { position: static; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="p-guard" viewBox="0 0 26 26"><path d="M13 2.5 23 21H3Z" fill="none" stroke="#a48bff" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 10v5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="13" cy="18" r="1.1" fill="#fff"/></symbol>
+  <symbol id="p-bell" viewBox="0 0 26 26"><path d="M13 3 22 19H4Z" fill="none" stroke="#a48bff" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 22h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="p-key" viewBox="0 0 26 26"><path d="M13 3 22 19H4Z" fill="none" stroke="#a48bff" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 15h8M15 15v2" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="p-test" viewBox="0 0 26 26"><path d="M13 3 22 19H4Z" fill="none" stroke="#a48bff" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="3 2.4"/><circle cx="13" cy="14" r="2" fill="#fff"/></symbol>
+</svg>
+<header class="nav glass">
+  <a class="mark" href="/" aria-label="Stubread home"><img src="/img/mark.svg" width="26" height="26" alt="">Stubread</a>
+  <nav aria-label="Main"><a href="/#how">How it reads</a><a href="/pro" aria-current="page">Pro</a><a class="cta" href="/#q">Read a token</a></nav>
+</header>
+<main>
+  <section class="prohero">
+    <div>
+      <p class="eyebrow">Stubread Pro</p>
+      <h1>Know the minute a token you hold <em>can be changed.</em></h1>
+      <p class="lead">A receipt tells you who can change a token today. Pro keeps reading. Every token in your wallets is re-read on-chain every five minutes, and the moment its code, owner or powers change, you get the new receipt in Discord, Telegram or Slack.</p>
+      <ul class="feats">
+        <li><svg aria-hidden="true"><use href="#p-guard"/></svg><div><b>Wallet Guard</b><span>Up to 3 wallets, up to 40 tokens each, re-read every 5 minutes on our server. Your browser can be closed.</span></div></li>
+        <li><svg aria-hidden="true"><use href="#p-bell"/></svg><div><b>Alerts where you already are</b><span>One message per real change, with the block it happened at and a link to the full proof. No noise when nothing moved.</span></div></li>
+        <li><svg aria-hidden="true"><use href="#p-key"/></svg><div><b>API key, 5,000 reads a day</b><span>Put receipts in your bot, dashboard or launch checklist. Free use is 200 a day.</span></div></li>
+        <li><svg aria-hidden="true"><use href="#p-test"/></svg><div><b>Testnet guard</b><span>Launching a token? Guard your testnet deployer and see exactly what holders will see before mainnet.</span></div></li>
+      </ul>
+    </div>
+    <aside class="plan glass" aria-labelledby="plan-h">
+      <p class="eyebrow" id="plan-h">One plan</p>
+      <div class="price"><b id="price">—</b><span>ETH / 30 days</span></div>
+      <p class="note" id="pricenote">Paid once, in ETH on Robinhood Chain. No auto-renew.</p>
+      <div id="pay">
+        <div class="netpick" role="group" aria-label="Pay on" id="netpick" hidden>
+          <button type="button" data-net="mainnet" aria-pressed="true">Mainnet</button>
+          <button type="button" data-net="testnet" aria-pressed="false">Testnet (staging)</button>
+        </div>
+        <button class="btn" type="button" id="cta">Connect wallet</button>
+        <div class="wallets" id="wallets" hidden></div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+        <ol class="steps" id="steps">
+          <li id="s1">Connect a wallet</li>
+          <li id="s2">Sign in: a free signature, no gas</li>
+          <li id="s3">Pay: one ETH transfer you approve in your wallet</li>
+        </ol>
+      </div>
+      <p class="trust"><b>What we ask your wallet for.</b> Your address, one free sign-in signature, and the single transfer you choose to send. No token approvals, no spending allowance, no contract. The transfer is checked on-chain and can be counted once.</p>
+    </aside>
+  </section>
+
+  <section class="dash" id="dash" hidden aria-label="Your Pro account">
+    <div class="card glass wide">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div><h2>Your account</h2><p class="sub" id="who"></p></div>
+        <div class="row" style="flex:0 0 auto;align-items:center"><span class="pill" id="plan-pill">—</span><button class="link" type="button" id="logout">Sign out</button></div>
+      </div>
+    </div>
+    <div class="card glass">
+      <h2>Wallet Guard</h2>
+      <p class="sub">Every token these wallets hold is re-read every 5 minutes. Up to 3 wallets.</p>
+      <form class="row" id="watchform"><label class="sr" for="watchaddr">Wallet address to guard</label><input id="watchaddr" placeholder="0x… wallet to guard" spellcheck="false" autocomplete="off"><label class="sr" for="watchnet">Network</label><select id="watchnet"><option value="mainnet">Mainnet</option><option value="testnet">Testnet</option></select><button class="btn" type="submit">Guard</button></form>
+      <ul class="list" id="watchlist"></ul>
+    </div>
+    <div class="card glass">
+      <h2>Where alerts go</h2>
+      <p class="sub">Paste a Discord or Slack webhook, or a Telegram bot sendMessage URL with your chat_id.</p>
+      <form class="row" id="hookform"><label class="sr" for="hookurl">Webhook URL</label><input id="hookurl" placeholder="https://discord.com/api/webhooks/…" spellcheck="false" autocomplete="off"><button class="btn" type="submit">Save</button></form>
+      <p class="sub" id="hookstate" style="margin-top:12px"></p>
+      <button class="link" type="button" id="hooktest">Send a test message <i>→</i></button>
+    </div>
+    <div class="card glass">
+      <h2>API key</h2>
+      <p class="sub">Send it as <code>X-Api-Key</code> to <code>/api/ask</code>. 5,000 reads a day. A new key replaces the old one.</p>
+      <button class="btn ghost" type="button" id="newkey">Create a key</button>
+      <div class="key" id="keyout" hidden></div>
+    </div>
+    <div class="card glass">
+      <h2>Changes we caught</h2>
+      <p class="sub">Newest first. Each one links to the receipt read at that block.</p>
+      <ul class="list" id="alerts"><li>Nothing has changed yet.</li></ul>
+    </div>
+  </section>
+
+  <section class="free glass" aria-label="What stays free">
+    <div><h2>Every read stays free</h2><p>Paste any token, get the receipt, share it, and watch up to 10 tokens with notifications on your device. Pro watches whole wallets, never hides a fact.</p></div>
+    <div><h2>The extension will be free</h2><p>Coming to the Chrome Web Store: receipts right on explorer and DEX pages. Until then, Watch on the site does the same alerting.</p></div>
+    <div><h2>Not an audit</h2><p>Pro reads the same on-chain facts, more often. Not financial advice. Not an audit.</p></div>
+  </section>
+</main>
+<footer class="mini"><span>Heuristic read of on-chain data. Not financial advice. Not an audit.</span><span>Built on Robinhood Chain</span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="/js/pro-page.js"></script>
+</body>
+</html>

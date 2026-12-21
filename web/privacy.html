@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy — Stubread</title>
+<meta name="description" content="What Stubread keeps and what it never keeps: no accounts for reading, no access logs, no IP stored with an address, no analytics scripts.">
+<link rel="canonical" href="https://stubread.cloud/privacy">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#030208">
+<link rel="stylesheet" href="/css/site.css">
+<style>
+main { max-width: 720px; margin: 0 auto; padding: 120px var(--gut) 96px; }
+h1 { font-weight: 400; font-size: clamp(38px, 5.5vw, 60px); letter-spacing: -0.03em; line-height: 1.02; }
+.lede { margin-top: 18px; color: var(--mist); font-size: 19px; line-height: 1.5; }
+h2 { font-weight: 400; font-size: 22px; letter-spacing: -0.01em; margin-top: 44px; color: var(--bone); }
+p, li { color: var(--mist); font-size: 16.5px; line-height: 1.6; }
+p { margin-top: 12px; }
+ul { margin: 12px 0 0; padding-left: 20px; }
+li { margin-top: 8px; }
+b { color: var(--bone); font-weight: 500; }
+.fine { margin-top: 48px; font-size: 14px; color: var(--ash); }
+.top { position: absolute; top: 28px; left: var(--gut); display: inline-flex; align-items: center; gap: 10px; color: var(--bone); text-decoration: none; font-weight: 500; min-height: 44px; }
+</style>
+</head>
+<body>
+<header><a class="top" href="/"><img src="/img/mark.svg" width="22" height="22" alt="">Stubread</a></header>
+<main>
+  <h1>Privacy</h1>
+  <p class="lede">Stubread reads public chain data about tokens. It doesn’t need to know who you are, so it mostly doesn’t ask. This page lists everything it keeps.</p>
+
+  <h2>Reading a token (web, API, extension)</h2>
+  <ul>
+    <li>No account, no sign-up. The receipt for a token is public: anyone who asks about the same token gets it. A receipt never records <b>who</b> asked.</li>
+    <li><b>No access logs</b> are kept for this site. Your IP address is used only in memory, for rate limits that reset within a minute (a day for the count of new notification devices), and is never stored next to an address.</li>
+    <li>Usage is counted as daily totals per event name (for example “a receipt was shown”), with no IP, address or identifier attached.</li>
+    <li>No analytics scripts, no ads, no third-party trackers, no data sold.</li>
+  </ul>
+
+  <h2>The browser extension (coming to the Chrome Web Store)</h2>
+  <ul>
+    <li>Creates a random install id so the free daily limit can be counted; the server keeps it per day, hashed, with no IP.</li>
+    <li>Your watchlist stays in the extension’s own storage on your computer. Background checks send only the token addresses you watch.</li>
+    <li>It shows its panel on Blockscout, GeckoTerminal and DexScreener token pages and talks only to stubread.cloud.</li>
+  </ul>
+
+  <h2>Checking your wallet</h2>
+  <ul>
+    <li>Connecting a wallet is read-only: Stubread asks for your address, never a signature or a transaction.</li>
+    <li>The address is sent in the request body (not the URL), sent to the Blockscout explorer API to list the tokens it holds, then every balance is read from the Robinhood Chain RPC. The result is kept in server memory for 60 seconds and not stored. In your browser it stays in local storage until you press Forget.</li>
+  </ul>
+
+  <h2>Watch notifications</h2>
+  <ul>
+    <li>When you tap Watch, your browser creates a push subscription. We store that subscription (an address at your browser’s push service, such as Google, Mozilla, Microsoft or Apple, plus its encryption keys) and the token addresses it watches, at most 10. No name, no email, no IP.</li>
+    <li>Notifications are encrypted for your browser before they leave our server. Stop watching a token and it is removed; stop the last one and the subscription is deleted. If your browser drops the subscription, we delete it too.</li>
+  </ul>
+
+  <h2>Stubread Pro</h2>
+  <ul>
+    <li>Sign-in is a signed message from your wallet (no transaction, no gas). We keep your wallet address, a session cookie for 30 days (HttpOnly), the payment transaction hashes, the wallets you guard, the alert address you set (a Discord, Slack or Telegram webhook), a hash of your API key, and your last 200 alerts.</li>
+    <li>Payments are plain transfers on Robinhood Chain and are public on the chain by nature.</li>
+  </ul>
+
+  <h2>Services Stubread calls</h2>
+  <p>To read facts, the server calls the Robinhood Chain RPC, the Blockscout explorer API, Sourcify, GeckoTerminal and, for holder candidates, GoPlus. It sends them token addresses, and for a wallet check the wallet address to the RPC and Blockscout. Nothing about you, no IP.</p>
+  <p>Public receipts about token control changes and new pools are also posted to our Telegram channel (t.me/stubread). Those posts contain only public chain facts, never anything about who asked.</p>
+
+  <p class="fine">Not financial advice. Not an audit. Built on Robinhood Chain. Last updated 21 December 2026.</p>
+</main>
+</body>
+</html>
