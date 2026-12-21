@@ -48,7 +48,7 @@
     const x = el('button', 'x', '×'); x.setAttribute('aria-label', 'Close Stubread panel'); x.onclick = () => hostEl.remove();
     top.append(x); p.append(top);
     if (!r || r.error) {
-      p.append(el('p', 'v', r?.error === 'chain_busy' ? 'The chain RPC is busy — nothing guessed.' : r?.error === 'offline' ? 'Stubread server not reachable.' : 'Could not read this address.'));
+      p.append(el('p', 'v', r?.error === 'chain_busy' ? 'The chain RPC is busy — nothing guessed.' : r?.error === 'offline' ? 'Stubread server not reachable.' : r?.error === 'unknown_pool' ? 'Could not tell which token this page is about, so nothing was read.' : 'Could not read this address.'));
     } else {
       p.append(el('p', `v ${r.verdict.tone === 'flag' ? '' : 'clear'}`, r.verdict.text));
       const ul = el('ul');
@@ -82,8 +82,9 @@
     const key = typeof found === 'string' ? found : found?.pool;
     if (!key || !ADDR.test(key) || key === last) return;
     last = key;
-    const address = typeof found === 'string' ? found : (await chrome.runtime.sendMessage({ type: 'pool', address: key }).catch(() => null))?.token;
-    if (!address || !ADDR.test(address)) return;
+    const pool = typeof found === 'string' ? null : await chrome.runtime.sendMessage({ type: 'pool', address: key }).catch(() => ({ error: 'offline' }));
+    const address = pool ? pool.token : found;
+    if (!address || !ADDR.test(address)) { if (key === last) render({ error: pool?.error || 'unknown_pool' }, key); return; }
     const r = await chrome.runtime.sendMessage({ type: 'ask', address, intent: 'renounce_status' }).catch(() => ({ error: 'offline' }));
     if (key === last) render(r, address);
   }

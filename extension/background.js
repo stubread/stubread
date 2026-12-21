@@ -9,24 +9,34 @@ async function settings() {
   return { api: s.api || DEFAULT_API, install: s.install, watch: s.watch || {} };
 }
 
-// A pool page's URL holds the pool address: its base token comes from GeckoTerminal's pool record, not from the page.
-// No pool there means the URL already named a token.
-// GeckoTerminal's API answers any origin (CORS *), so this needs no extra host permission.
+// A pool page's URL holds the pool address. Which token it is comes from GeckoTerminal's pool record, never from the page.
+// Pools pair a token with a common quote asset; when the base side is one of those (WETH, native ETH, the big
+// stablecoin), the other side is the token the page is about. An address that is not a pool must be a token
+// GeckoTerminal knows, or nothing is read. GeckoTerminal's API answers any origin (CORS *): no extra host permission.
+const GT = 'https://api.geckoterminal.com/api/v2/networks/robinhood';
+const QUOTES = new Set(['0x0bd7d308f8e1639fab988df18a8011f41eacad73', '0x5fc5360d0400a0fd4f2af552add042d716f1d168', '0x0000000000000000000000000000000000000000']);
+const gtId = (rel) => /^robinhood_(0x[0-9a-fA-F]{40})$/.exec(rel?.data?.id || '')?.[1]?.toLowerCase() || null;
 const poolCache = new Map();
 async function poolToken(address) {
   if (!ADDR.test(address)) return { error: 'bad_request' };
-  if (poolCache.has(address)) return { token: poolCache.get(address) };
-  const res = await fetch(`https://api.geckoterminal.com/api/v2/networks/robinhood/pools/${address}`, { headers: { accept: 'application/json' } });
-  let token = address;
+  const key = address.toLowerCase();
+  if (poolCache.has(key)) return poolCache.get(key);
+  const res = await fetch(`${GT}/pools/${key}`, { headers: { accept: 'application/json' } });
+  let out;
   if (res.ok) {
-    const id = (await res.json().catch(() => null))?.data?.relationships?.base_token?.data?.id || '';
-    const m = /^robinhood_(0x[0-9a-fA-F]{40})$/.exec(id);
-    if (!m) return { error: 'bad_response' };
-    token = m[1];
-  } else if (res.status !== 404) return { error: 'offline' };
+    const rel = (await res.json().catch(() => null))?.data?.relationships;
+    const base = gtId(rel?.base_token), quote = gtId(rel?.quote_token);
+    if (!base || !quote) return { error: 'bad_response' };
+    out = QUOTES.has(base) && !QUOTES.has(quote) ? { token: quote, role: 'quote', pool: key } : { token: base, role: 'base', pool: key };
+  } else if (res.status === 404) {
+    const t = await fetch(`${GT}/tokens/${key}`, { headers: { accept: 'application/json' } });
+    if (!t.ok) return { error: t.status === 404 ? 'unknown_pool' : 'offline' };
+    out = { token: key, role: 'token' };
+  } else return { error: 'offline' };
+  if (out.token === '0x0000000000000000000000000000000000000000') return { error: 'unknown_pool' };
   if (poolCache.size > 200) poolCache.clear();
-  poolCache.set(address, token);
-  return { token };
+  poolCache.set(key, out); // only confirmed answers are cached
+  return out;
 }
 
 async function ask(address, intent = 'renounce_status') {
